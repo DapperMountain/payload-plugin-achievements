@@ -6,7 +6,9 @@ import { resetAchievementOptions, setAchievementOptions, getAchievementOptions }
 import {
   assertSafeRuleArrayDbName,
   buildRuleTreeFields,
+  collectionTableName,
   POSTGRES_IDENTIFIER_MAX,
+  ruleArrayDbName,
   ruleArrayIdentifierLength,
 } from './ruleFields.js'
 import { whenSiblingEquals } from './whenSibling.js'
@@ -32,7 +34,7 @@ function collectArrayDbNames(fields: Field[], into: string[] = []): string[] {
     }
     if (field.type === 'tabs' && 'tabs' in field) {
       for (const tab of field.tabs) {
-        if ('fields' in tab) collectArrayDbNames(tab.fields as Field[], into)
+        if ('fields' in tab) collectArrayDbNames(tab.fields as Field[])
       }
     }
     if (field.type === 'blocks' && 'blocks' in field) {
@@ -70,7 +72,7 @@ describe('buildRuleTreeFields host types', () => {
       },
     })
 
-    const fields = buildRuleTreeFields({ dbName: 'test_rules' })
+    const fields = buildRuleTreeFields({ site: 'eligibility' })
     const typeSelect = findTypeSelect(fields)
     const options =
       typeSelect && 'options' in typeSelect && Array.isArray(typeSelect.options) ? typeSelect.options : []
@@ -84,10 +86,13 @@ describe('buildRuleTreeFields host types', () => {
     expect(getAchievementOptions().extensions?.ruleTypes).toBeUndefined()
   })
 
-  test('assigns unique short dbName values for outer and nested rules arrays', () => {
-    const fields = buildRuleTreeFields({ dbName: 'ach_elig_r' })
+  test('derives dbName from collections.prefix and site role', () => {
+    resetAchievementOptions()
+    setAchievementOptions({})
+
+    const fields = buildRuleTreeFields({ site: 'eligibility' })
     const outer = fields.find((field) => field.type === 'array' && 'name' in field && field.name === 'rules')
-    expect(outer && 'dbName' in outer ? outer.dbName : undefined).toBe('ach_elig_r')
+    expect(outer && 'dbName' in outer ? outer.dbName : undefined).toBe('achievement_elig_rules')
 
     const nested =
       outer && 'fields' in outer
@@ -95,12 +100,28 @@ describe('buildRuleTreeFields host types', () => {
             (field) => field.type === 'array' && 'name' in field && field.name === 'rules',
           )
         : undefined
-    expect(nested && 'dbName' in nested ? nested.dbName : undefined).toBe('ach_elig_r_g')
+    expect(nested && 'dbName' in nested ? nested.dbName : undefined).toBe('achievement_elig_rules_g')
+
+    resetAchievementOptions()
+  })
+
+  test('follows a custom collections.prefix', () => {
+    resetAchievementOptions()
+    setAchievementOptions({ collections: { prefix: 'grim' } })
+
+    expect(ruleArrayDbName('eligibility')).toBe('grim_elig_rules')
+    expect(ruleArrayDbName('completion')).toBe('grim_comp_rules')
+    expect(ruleArrayDbName('unlock')).toBe('grim_unlock_rules')
+
+    resetAchievementOptions()
   })
 
   test('rejects dbName values that would truncate under Postgres', () => {
-    expect(() => assertSafeRuleArrayDbName('this_db_name_is_way_too_long_for_pg')).toThrow(/too long/)
-    expect(ruleArrayIdentifierLength('ach_elig_r_g')).toBeLessThanOrEqual(POSTGRES_IDENTIFIER_MAX)
+    const parent = 'achievement_definitions'
+    expect(() => assertSafeRuleArrayDbName('this_db_name_is_way_too_long_for_pg', parent)).toThrow(/too long/)
+    expect(
+      ruleArrayIdentifierLength('achievement_elig_rules_g', parent),
+    ).toBeLessThanOrEqual(POSTGRES_IDENTIFIER_MAX)
   })
 })
 
@@ -116,8 +137,15 @@ describe('plugin rule array dbNames', () => {
     expect(dbNames.length).toBeGreaterThan(0)
     expect(new Set(dbNames).size).toBe(dbNames.length)
 
+    expect(dbNames).toContain('achievement_elig_rules')
+    expect(dbNames).toContain('achievement_comp_rules')
+    expect(dbNames).toContain('achievement_unlock_rules')
+
     for (const dbName of dbNames) {
-      assertSafeRuleArrayDbName(dbName)
+      const parent = dbName.includes('unlock')
+        ? collectionTableName('tiers')
+        : collectionTableName('achievements')
+      assertSafeRuleArrayDbName(dbName.replace(/_g$/, ''), parent)
     }
 
     resetAchievementOptions()

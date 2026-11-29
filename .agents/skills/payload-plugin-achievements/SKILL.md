@@ -62,7 +62,7 @@ System rows (`points`, `metric.delta`, `achievement.granted`, `achievement.revok
 
 ## Rules and reactions
 
-Shared tree for unlock / eligibility / completion via `buildRuleTreeFields({ dbName })`: **each embed site needs a unique short `dbName`** (nested group rules become `${dbName}_g`) so Postgres table/index names stay under 63 characters. Empty list passes; AND/OR groups; leaves `tier-at-least`, `achievement-complete`, `metric-minimum`, `event-count` (optional actor-tier snapshot); custom `extensions.ruleTypes` (`label` / `fields` in Admin). Elapsed metrics use `extensions.metricAnchors`. Reactions use built-in `achievement.grant` plus `extensions.actions`. Host logs re-check composed achievements; grant/revoke audit logs already did that in Grants hooks.
+Shared tree for unlock / eligibility / completion via `buildRuleTreeFields({ site })` (`eligibility` | `completion` | `unlock`). Array `dbName` values are derived from `collections.prefix` plus a role segment (`elig_rules` / `comp_rules` / `unlock_rules`; nested groups add `_g`), truncated if needed so Postgres identifiers stay under 63 characters. Empty list passes; AND/OR groups; leaves `tier-at-least`, `achievement-complete`, `metric-minimum`, `event-count` (optional actor-tier snapshot); custom `extensions.ruleTypes` (`label` / `fields` in Admin). Elapsed metrics use `extensions.metricAnchors`. Reactions use built-in `achievement.grant` plus `extensions.actions`. Host logs re-check composed achievements; grant/revoke audit logs already did that in Grants hooks.
 
 Definition **`metadata`** (JSON) is opaque host structure — not localized copy. Seed via `seedAchievements`; validate in the host. Collection overrides support `fields: ({ defaultFields }) => …` for typed Admin additions.
 

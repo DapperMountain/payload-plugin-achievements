@@ -69,7 +69,7 @@ export function buildAchievementsCollection() {
                 admin: {
                     description: 'Who may request this achievement. Composed parents that auto-grant should leave this empty.',
                 },
-                fields: buildRuleTreeFields({ dbName: 'ach_elig_r' }),
+                fields: buildRuleTreeFields({ site: 'eligibility' }),
             },
             {
                 name: 'completionRules',
@@ -78,7 +78,7 @@ export function buildAchievementsCollection() {
                 admin: {
                     description: 'What this achievement is made of. When every rule passes, it is granted automatically (do not require review on composed parents). Nested achievements appear in this order in your app UI.',
                 },
-                fields: buildRuleTreeFields({ dbName: 'ach_comp_r' }),
+                fields: buildRuleTreeFields({ site: 'completion' }),
             },
         ],
     };
