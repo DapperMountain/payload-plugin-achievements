@@ -51,6 +51,28 @@ export declare function runAfterGrantDeleted(args: {
     achievementSlug?: string;
     cascading?: boolean;
 }): Promise<void>;
+export declare function runAfterGrantRenewed(args: {
+    req: PayloadRequest;
+    userId: string;
+    achievementId: string;
+    scopeId: string | null;
+    achievementSlug?: string;
+}): Promise<void>;
+export declare function runAfterGrantExpired(args: {
+    req: PayloadRequest;
+    userId: string;
+    achievementId: string;
+    scopeId: string | null;
+    achievementSlug?: string;
+}): Promise<void>;
+export declare function runAfterGrantSuperseded(args: {
+    req: PayloadRequest;
+    userId: string;
+    achievementId: string;
+    scopeId: string | null;
+    achievementSlug?: string;
+    supersededByGrantId?: string | null;
+}): Promise<void>;
 /**
  * Re-evaluate composed achievements and derived tiers after a log write/delete.
  * Skips grant/revoke audit types — Grants hooks already run this chain.

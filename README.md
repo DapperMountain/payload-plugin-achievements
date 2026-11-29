@@ -18,7 +18,7 @@ You describe what people can earn and what has to happen first. Your app records
 
 | Plugin line | Payload | Notes |
 | ----------- | ------- | ----- |
-| **`1.x`** (this package — e.g. `1.0.0-beta.3`) | **4** (`^4.0.0-beta.1` / `^4.0.0`) | Current line. Opt out of P4 default versions/authorship on high-churn collections. |
+| **`1.x`** (this package — e.g. `1.0.0`) | **4** (`^4.0.0-beta.1` / `^4.0.0`) | Current line. Opt out of P4 default versions/authorship on high-churn collections. |
 | **`0.6.x`** | **3** (`^3.89`) | Last Payload 3 line. Same product features (reactions, composites, etc.). Stay on `0.6.x` until you upgrade the host to Payload 4. |
 
 One published version cannot peer both Payload majors (Admin field types and collection defaults diverge). Pick the line that matches your host.
@@ -37,7 +37,7 @@ Plugin collections opt out of Payload 4’s default versions and authorship (app
 
 ```bash
 # Payload 4 hosts
-bun add @dappermountain/payload-plugin-achievements@^1.0.0-beta.3
+bun add @dappermountain/payload-plugin-achievements@^1.0.0
 
 # Payload 3 hosts (stay on the 0.6 line)
 bun add @dappermountain/payload-plugin-achievements@0.6
@@ -68,7 +68,7 @@ Then:
 
 1. `payload generate:importmap` — Admin fields for logs, subjects, and Lucide icons.
 2. Migrate (or push) schema. The plugin adds collections; your app still owns the migrate runner.
-3. Restart so Payload can seed the system catalog on `onInit` (`points`, `metric.delta`, `achievement.granted` / `revoked`, `tier.changed`, `tier.request.submitted` / `approved` / `rejected`). Set `seedSystemCatalog: false` if you want to call `seedAchievementCatalog` yourself.
+3. Restart so Payload can seed the system catalog on `onInit` (`points`, `metric.delta`, `achievement.granted` / `revoked` / `renewed` / `expired` / `superseded`, `tier.changed`, `tier.request.submitted` / `approved` / `rejected`). Set `seedSystemCatalog: false` if you want to call `seedAchievementCatalog` yourself.
 
 Your product catalog — extra event types, metrics, tiers, achievements — is `seedAchievements`.
 
@@ -93,8 +93,8 @@ Slugs use the prefix `achievement-` so they sit beside your own collections. Ove
 | `metricBalances` | `achievement-metric-balances` | Running totals for stored metrics, per user (+ scope). Leaderboards read this. |
 | `eventTypes` | `achievement-event-types` | Kinds of log entries you can count or require. |
 | `tiers` | `achievement-tiers` | Ladder steps with unlock rules. |
-| `achievements` | `achievement-definitions` | Earnable items with eligibility and completion rules, plus optional JSON `metadata` for host/product structure. |
-| `grants` | `achievement-grants` | One earned achievement per user (+ scope). |
+| `achievements` | `achievement-definitions` | Earnable items with eligibility and completion rules, `lifecycle` (`once` \| `ongoing`), plus optional JSON `metadata` for host/product structure. |
+| `grants` | `achievement-grants` | One earned achievement per user (+ scope). Ongoing defs keep the row and set `status` (`active` \| `expired` \| `superseded`). |
 | `achievementRequests` | `achievement-requests` | Request → pending / approved / rejected. |
 | `tierRequests` | `achievement-tier-requests` | Tier unlock waiting on review (`requiresReview` on the tier). |
 | `logs` | `achievement-logs` | Activity history. |
@@ -410,6 +410,16 @@ achievementPlugin({
 
 `me` query: `scope`, `limit`, `page`, `requestsLimit`, `reviews`. Leaderboard: `metric` (required), `scope`, `limit`, `page`.
 
+## Ongoing grants
+
+Definitions default to **`lifecycle: 'once'`** (binary grant / revoke). Set **`ongoing`** when standing should be maintained on one grant row:
+
+- Grant **`status`**: `active` \| `expired` \| `superseded` (default `active`)
+- Optional **`renewedAt`**, **`supersededBy`** (relationship to another grant)
+- Helpers: **`renewGrant`**, **`expireGrant`**, **`supersedeGrant`** (reject `once` definitions)
+- Logs: `achievement.renewed` / `.expired` / `.superseded`
+- Rule checks (`achievement-complete`) and composites only count **`active`** grants
+
 ## Server helpers
 
 Call these from hooks, jobs, and trusted endpoints:
@@ -421,6 +431,9 @@ import {
   getMetricLeaderboard,
   resolveMetricValue,
   grantAchievement,
+  renewGrant,
+  expireGrant,
+  supersedeGrant,
   reconcileProgression,
   reconcileUserProgression,
   resolveCurrentTier,

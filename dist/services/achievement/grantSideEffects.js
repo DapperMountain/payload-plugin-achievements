@@ -1,8 +1,8 @@
-import { isGrantAuditEventSlug } from '../../catalog.js';
+import { isGrantAuditEventSlug, isTierRequestAuditEventSlug } from '../../catalog.js';
 import { collectionOf } from '../../collections/helpers.js';
 import { CTX_CASCADING_REVOKE, CTX_SYSTEM_REQUEST } from './contextFlags.js';
 import { evaluateRules, ruleGroupHasProgressRequirements } from './evaluateRules.js';
-import { transitionLogData } from './logData.js';
+import { catalogRef, transitionLogData } from './logData.js';
 import { recordLog, syncTierChangedLog } from './recordEvent.js';
 import { relationId } from './relationId.js';
 import { syncTierProgression } from './tierProgression.js';
@@ -36,6 +36,7 @@ export async function createGrantRow(args) {
             scope: scopeId ?? undefined,
             achievement: args.achievementId,
             completedAt: args.completedAt ?? new Date().toISOString(),
+            status: 'active',
             ...(args.note ? { note: args.note } : {}),
         },
         overrideAccess: true,
@@ -269,13 +270,103 @@ export async function runAfterGrantDeleted(args) {
         scopeId: args.scopeId,
     });
 }
+async function recheckProgression(args) {
+    if (args.revokeIncomplete) {
+        await revokeIncompleteComposites({
+            req: args.req,
+            userId: args.userId,
+            scopeId: args.scopeId,
+        });
+    }
+    await syncCompositeProgression({
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+    });
+    await syncTierProgression({
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+    });
+    await syncTierChangedLog({
+        payload: args.req.payload,
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+    });
+}
+export async function runAfterGrantRenewed(args) {
+    await recordLog({
+        payload: args.req.payload,
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        type: 'achievement.renewed',
+        data: transitionLogData({
+            from: null,
+            to: { id: args.achievementId, slug: args.achievementSlug },
+        }),
+    });
+    await recheckProgression({
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        revokeIncomplete: false,
+    });
+}
+export async function runAfterGrantExpired(args) {
+    await recordLog({
+        payload: args.req.payload,
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        type: 'achievement.expired',
+        data: transitionLogData({
+            from: { id: args.achievementId, slug: args.achievementSlug },
+            to: null,
+        }),
+    });
+    await recheckProgression({
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        revokeIncomplete: true,
+    });
+}
+export async function runAfterGrantSuperseded(args) {
+    await recordLog({
+        payload: args.req.payload,
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        type: 'achievement.superseded',
+        data: {
+            ...transitionLogData({
+                from: { id: args.achievementId, slug: args.achievementSlug },
+                to: null,
+            }),
+            ...(args.supersededByGrantId
+                ? { supersededBy: catalogRef(args.supersededByGrantId) }
+                : {}),
+        },
+    });
+    await recheckProgression({
+        req: args.req,
+        userId: args.userId,
+        scopeId: args.scopeId,
+        revokeIncomplete: true,
+    });
+}
 /**
  * Re-evaluate composed achievements and derived tiers after a log write/delete.
  * Skips grant/revoke audit types — Grants hooks already run this chain.
  */
 export async function syncProgressionFromLog(args) {
-    if (!args.userId || isGrantAuditEventSlug(args.eventTypeSlug))
+    if (!args.userId ||
+        isGrantAuditEventSlug(args.eventTypeSlug) ||
+        isTierRequestAuditEventSlug(args.eventTypeSlug)) {
         return;
+    }
     if (args.operation === 'delete') {
         await revokeIncompleteComposites({
             req: args.req,

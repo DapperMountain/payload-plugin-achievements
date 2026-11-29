@@ -1,7 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionBeforeValidateHook } from 'payload';
 /**
  * System-created requests (reconcile / progression sync) may set user freely.
- * Member creates are not used for tiers in v1 — reviewers/system own the flow.
+ * Member creates bind `req.user`, require unlock rules, and requireReview on the tier.
  */
 export declare const prepareTierRequest: CollectionBeforeValidateHook;
 export declare const afterTierRequestChange: CollectionAfterChangeHook;

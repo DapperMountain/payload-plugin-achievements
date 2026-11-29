@@ -246,9 +246,16 @@ export type BuiltInRuleType =
 export type BuiltInEventType =
   | 'achievement.granted'
   | 'achievement.revoked'
+  | 'achievement.renewed'
+  | 'achievement.expired'
+  | 'achievement.superseded'
   | 'metric.delta'
   | 'tier.changed'
   | 'tier.request.submitted'
   | 'tier.request.approved'
   | 'tier.request.rejected'
+
+export type AchievementLifecycle = 'once' | 'ongoing'
+
+export type GrantStatus = 'active' | 'expired' | 'superseded'
 

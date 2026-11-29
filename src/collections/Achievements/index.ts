@@ -16,7 +16,7 @@ export function buildAchievementsCollection(): CollectionConfig {
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'name',
-      defaultColumns: columnsWithOptionalScope(['name', 'slug', 'requiresReview', 'scope']),
+      defaultColumns: columnsWithOptionalScope(['name', 'slug', 'lifecycle', 'requiresReview', 'scope']),
       description: 'What someone can earn. Set who’s eligible and whether a person on your team needs to approve it.',
     }),
     fields: [
@@ -45,6 +45,20 @@ export function buildAchievementsCollection(): CollectionConfig {
         },
       },
       {
+        name: 'lifecycle',
+        type: 'select',
+        required: true,
+        defaultValue: 'once',
+        options: [
+          { label: 'Once', value: 'once' },
+          { label: 'Ongoing', value: 'ongoing' },
+        ],
+        admin: {
+          description:
+            'Once: binary grant (create/delete). Ongoing: one grant row whose status can be active, expired, or superseded.',
+        },
+      },
+      {
         name: 'requiresReview',
         type: 'checkbox',
         defaultValue: true,
@@ -61,7 +75,7 @@ export function buildAchievementsCollection(): CollectionConfig {
         admin: {
           description: 'Who may request this achievement. Composed parents that auto-grant should leave this empty.',
         },
-        fields: buildRuleTreeFields({ dbName: 'ach_elig_r' }),
+        fields: buildRuleTreeFields({ site: 'eligibility' }),
       },
       {
         name: 'completionRules',
@@ -71,7 +85,7 @@ export function buildAchievementsCollection(): CollectionConfig {
           description:
             'What this achievement is made of. When every rule passes, it is granted automatically (do not require review on composed parents). Nested achievements appear in this order in your app UI.',
         },
-        fields: buildRuleTreeFields({ dbName: 'ach_comp_r' }),
+        fields: buildRuleTreeFields({ site: 'completion' }),
       },
     ],
   }
