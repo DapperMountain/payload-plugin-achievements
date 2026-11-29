@@ -4,9 +4,12 @@ import { isGrantAuditEventSlug } from '../../catalog.js'
 import { reactionMatchWhere } from './runReactions.js'
 
 describe('isGrantAuditEventSlug', () => {
-  test('matches grant/revoke audit types only', () => {
+  test('matches grant standing audit types', () => {
     expect(isGrantAuditEventSlug('achievement.granted')).toBe(true)
     expect(isGrantAuditEventSlug('achievement.revoked')).toBe(true)
+    expect(isGrantAuditEventSlug('achievement.renewed')).toBe(true)
+    expect(isGrantAuditEventSlug('achievement.expired')).toBe(true)
+    expect(isGrantAuditEventSlug('achievement.superseded')).toBe(true)
     expect(isGrantAuditEventSlug('metric.delta')).toBe(false)
     expect(isGrantAuditEventSlug('tier.changed')).toBe(false)
     expect(isGrantAuditEventSlug('post.published')).toBe(false)

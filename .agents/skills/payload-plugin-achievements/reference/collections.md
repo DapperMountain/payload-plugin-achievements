@@ -10,6 +10,9 @@ Default slug prefix: `achievement-` (`collections.prefix` / `collections.slugs`)
 | `metric.delta` | event-types | Score change (needs metric + change) |
 | `achievement.granted` | event-types | Written on grant |
 | `achievement.revoked` | event-types | Written on revoke |
+| `achievement.renewed` | event-types | Written when an ongoing grant is renewed |
+| `achievement.expired` | event-types | Written when an ongoing grant expires |
+| `achievement.superseded` | event-types | Written when an ongoing grant is superseded |
 | `tier.changed` | event-types | Written when derived tier moves |
 | `tier.request.submitted` | event-types | Tier request created or reopened as pending |
 | `tier.request.approved` | event-types | Tier request approved |
@@ -21,7 +24,18 @@ The plugin protects these slugs. System seed creates those rows; you seed comput
 
 | Field | Notes |
 | --- | --- |
+| `lifecycle` | `once` (default) or `ongoing`. Ongoing grants keep one row and change `status` instead of delete-to-revoke. |
 | `metadata` | Optional JSON. Opaque to the plugin — host/product structure only (not localized copy). Seed with `seedAchievements`; clear with `metadata: null`. |
+
+## Grants
+
+| Field | Notes |
+| --- | --- |
+| `status` | `active` (default) \| `expired` \| `superseded`. For ongoing definitions, only `active` counts as complete. |
+| `renewedAt` | Set by `renewGrant`. |
+| `supersededBy` | Optional relationship to the replacement grant. |
+
+Helpers: `renewGrant`, `expireGrant`, `supersedeGrant` (ongoing definitions only).
 
 ## Metrics
 

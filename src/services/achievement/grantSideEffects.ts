@@ -4,7 +4,7 @@ import { isGrantAuditEventSlug, isTierRequestAuditEventSlug } from '../../catalo
 import { collectionOf } from '../../collections/helpers.js'
 import { CTX_CASCADING_REVOKE, CTX_SYSTEM_REQUEST } from './contextFlags.js'
 import { evaluateRules, ruleGroupHasProgressRequirements } from './evaluateRules.js'
-import { transitionLogData } from './logData.js'
+import { catalogRef, transitionLogData } from './logData.js'
 import { recordLog, syncTierChangedLog } from './recordEvent.js'
 import { relationId } from './relationId.js'
 import { syncTierProgression } from './tierProgression.js'
@@ -53,6 +53,7 @@ export async function createGrantRow(args: {
       scope: scopeId ?? undefined,
       achievement: args.achievementId,
       completedAt: args.completedAt ?? new Date().toISOString(),
+      status: 'active',
       ...(args.note ? { note: args.note } : {}),
     },
     overrideAccess: true,
@@ -326,6 +327,127 @@ export async function runAfterGrantDeleted(args: {
     req: args.req,
     userId: args.userId,
     scopeId: args.scopeId,
+  })
+}
+
+async function recheckProgression(args: {
+  req: PayloadRequest
+  userId: string
+  scopeId: string | null
+  revokeIncomplete: boolean
+}): Promise<void> {
+  if (args.revokeIncomplete) {
+    await revokeIncompleteComposites({
+      req: args.req,
+      userId: args.userId,
+      scopeId: args.scopeId,
+    })
+  }
+
+  await syncCompositeProgression({
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+  })
+
+  await syncTierProgression({
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+  })
+
+  await syncTierChangedLog({
+    payload: args.req.payload,
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+  })
+}
+
+export async function runAfterGrantRenewed(args: {
+  req: PayloadRequest
+  userId: string
+  achievementId: string
+  scopeId: string | null
+  achievementSlug?: string
+}): Promise<void> {
+  await recordLog({
+    payload: args.req.payload,
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    type: 'achievement.renewed',
+    data: transitionLogData({
+      from: null,
+      to: { id: args.achievementId, slug: args.achievementSlug },
+    }),
+  })
+
+  await recheckProgression({
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    revokeIncomplete: false,
+  })
+}
+
+export async function runAfterGrantExpired(args: {
+  req: PayloadRequest
+  userId: string
+  achievementId: string
+  scopeId: string | null
+  achievementSlug?: string
+}): Promise<void> {
+  await recordLog({
+    payload: args.req.payload,
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    type: 'achievement.expired',
+    data: transitionLogData({
+      from: { id: args.achievementId, slug: args.achievementSlug },
+      to: null,
+    }),
+  })
+
+  await recheckProgression({
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    revokeIncomplete: true,
+  })
+}
+
+export async function runAfterGrantSuperseded(args: {
+  req: PayloadRequest
+  userId: string
+  achievementId: string
+  scopeId: string | null
+  achievementSlug?: string
+  supersededByGrantId?: string | null
+}): Promise<void> {
+  await recordLog({
+    payload: args.req.payload,
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    type: 'achievement.superseded',
+    data: {
+      ...transitionLogData({
+        from: { id: args.achievementId, slug: args.achievementSlug },
+        to: null,
+      }),
+      ...(args.supersededByGrantId
+        ? { supersededBy: catalogRef(args.supersededByGrantId) }
+        : {}),
+    },
+  })
+
+  await recheckProgression({
+    req: args.req,
+    userId: args.userId,
+    scopeId: args.scopeId,
+    revokeIncomplete: true,
   })
 }
 

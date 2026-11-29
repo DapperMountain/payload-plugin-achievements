@@ -27,7 +27,14 @@ export type AchievementSeedAchievement = {
     slug: string;
     description?: AchievementSeedLocalizedText;
     scope?: string;
+    /** Default `once`. Use `ongoing` when standing is renewed / expired / superseded. */
+    lifecycle?: 'once' | 'ongoing';
     requiresReview?: boolean;
+    /**
+     * Optional host/product JSON on the definition (structure only — not localized copy).
+     * Pass `null` to clear an existing value on upsert.
+     */
+    metadata?: Record<string, unknown> | null;
     eligibilityRules?: Record<string, unknown>[] | {
         combinator?: string;
         rules?: Record<string, unknown>[];

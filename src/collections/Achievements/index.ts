@@ -16,7 +16,7 @@ export function buildAchievementsCollection(): CollectionConfig {
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'name',
-      defaultColumns: columnsWithOptionalScope(['name', 'slug', 'requiresReview', 'scope']),
+      defaultColumns: columnsWithOptionalScope(['name', 'slug', 'lifecycle', 'requiresReview', 'scope']),
       description: 'What someone can earn. Set who’s eligible and whether a person on your team needs to approve it.',
     }),
     fields: [
@@ -42,6 +42,20 @@ export function buildAchievementsCollection(): CollectionConfig {
         admin: {
           description:
             'Optional host/product payload (structure only). Shape is owned by the host — validate with Zod or similar at read/seed time. Do not store localized copy here; use name, description, and host i18n.',
+        },
+      },
+      {
+        name: 'lifecycle',
+        type: 'select',
+        required: true,
+        defaultValue: 'once',
+        options: [
+          { label: 'Once', value: 'once' },
+          { label: 'Ongoing', value: 'ongoing' },
+        ],
+        admin: {
+          description:
+            'Once: binary grant (create/delete). Ongoing: one grant row whose status can be active, expired, or superseded.',
         },
       },
       {

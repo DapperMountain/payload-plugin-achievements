@@ -122,14 +122,49 @@ function buildRuleLeafFields() {
     return [ruleTypeSelect(false), ...ruleParamFields()];
 }
 /**
- * Top-level rule group: combinator + rules, with one nested group level.
+ * Postgres truncates identifiers over 63 chars. Nested `rules` arrays under
+ * `eligibilityRules` / `completionRules` / `unlockRules` exceed that when
+ * Payload auto-names tables — set explicit short `dbName` values instead.
+ *
+ * Call sites must pass a **unique** `dbName` (plugin-wide). Nested group rules
+ * use `${dbName}_g` so one prefix yields two unique table names.
  */
-export function buildRuleTreeFields() {
+export const POSTGRES_IDENTIFIER_MAX = 63;
+/** Longest default plugin table (`achievement-definitions` → snake_case). */
+const LONGEST_DEFAULT_PARENT_TABLE = 'achievement_definitions';
+const PARENT_ID_INDEX_SUFFIX = '_parent_id_idx';
+/** Nested group-rules array suffix; keep short and stable. */
+const NESTED_RULES_DB_SUFFIX = '_g';
+/**
+ * Worst-case identifier length when Payload prefixes `dbName` with the parent
+ * collection table and appends `_parent_id_idx` / `_parent_id_fk`.
+ */
+export function ruleArrayIdentifierLength(dbName, parentTable = LONGEST_DEFAULT_PARENT_TABLE) {
+    return parentTable.length + 1 + dbName.length + PARENT_ID_INDEX_SUFFIX.length;
+}
+export function assertSafeRuleArrayDbName(dbName) {
+    if (!/^[a-z][a-z0-9_]*$/.test(dbName)) {
+        throw new Error(`Rule array dbName "${dbName}" must be a lowercase snake_case Postgres identifier starting with a letter.`);
+    }
+    const length = ruleArrayIdentifierLength(dbName);
+    if (length > POSTGRES_IDENTIFIER_MAX) {
+        throw new Error(`Rule array dbName "${dbName}" is too long (${length} > ${POSTGRES_IDENTIFIER_MAX} with parent index suffix).`);
+    }
+}
+/**
+ * Top-level rule group: combinator + rules, with one nested group level.
+ * Pass a unique short {@link BuildRuleTreeFieldsArgs.dbName} per embed site.
+ */
+export function buildRuleTreeFields(args) {
+    assertSafeRuleArrayDbName(args.dbName);
+    const nestedDbName = `${args.dbName}${NESTED_RULES_DB_SUFFIX}`;
+    assertSafeRuleArrayDbName(nestedDbName);
     return [
         combinatorField(),
         {
             name: 'rules',
             type: 'array',
+            dbName: args.dbName,
             labels: { singular: 'Rule', plural: 'Rules' },
             fields: [
                 ruleTypeSelect(true),
@@ -138,6 +173,7 @@ export function buildRuleTreeFields() {
                 {
                     name: 'rules',
                     type: 'array',
+                    dbName: nestedDbName,
                     labels: { singular: 'Rule', plural: 'Rules' },
                     admin: { condition: (_, sibling) => sibling?.type === 'group' },
                     fields: buildRuleLeafFields(),
@@ -147,6 +183,6 @@ export function buildRuleTreeFields() {
     ];
 }
 /** @deprecated Use {@link buildRuleTreeFields}. */
-export function buildRuleRowFields() {
-    return buildRuleTreeFields();
+export function buildRuleRowFields(args) {
+    return buildRuleTreeFields(args);
 }

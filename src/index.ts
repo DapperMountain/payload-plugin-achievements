@@ -28,6 +28,9 @@ export {
   loadUserProgressReviews,
   getMetricLeaderboard,
   grantAchievement,
+  renewGrant,
+  expireGrant,
+  supersedeGrant,
   loadMetricDoc,
   recordEvent,
   recordLog,
@@ -83,8 +86,10 @@ export type {
   ReleaseReviewGateResult,
 } from './services/achievement/index.js'
 export type {
+  AchievementLifecycle,
   BuiltInEventType,
   BuiltInRuleType,
+  GrantStatus,
   AchievementCollectionKey,
   AchievementCollectionOverride,
   AchievementCollectionsOptions,

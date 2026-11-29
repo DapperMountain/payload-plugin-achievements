@@ -88,12 +88,17 @@ export type AchievementCollectionKey = 'tiers' | 'achievements' | 'grants' | 'ac
 /**
  * Host overrides layered onto a plugin collection (Form Builder–style).
  * Access/admin merge shallowly; hook arrays are appended after plugin hooks.
+ * `fields` replaces the collection field list — pass a function to wrap
+ * `defaultFields` (append, insert, or filter) without forking the builder.
  */
 export type AchievementCollectionOverride = {
     access?: CollectionConfig['access'];
     admin?: CollectionConfig['admin'];
     hooks?: CollectionConfig['hooks'];
     labels?: CollectionConfig['labels'];
+    fields?: Field[] | ((args: {
+        defaultFields: Field[];
+    }) => Field[]);
 };
 export type AchievementCollectionsOptions = {
     /**
@@ -208,5 +213,7 @@ export type AchievementPluginOptions = {
 };
 export type BuiltInRuleType = 'achievement-complete' | 'event-count' | 'metric-minimum' | 'tier-at-least';
 /** Engine log-type catalog slugs (seeded as system catalog rows). */
-export type BuiltInEventType = 'achievement.granted' | 'achievement.revoked' | 'metric.delta' | 'tier.changed';
+export type BuiltInEventType = 'achievement.granted' | 'achievement.revoked' | 'achievement.renewed' | 'achievement.expired' | 'achievement.superseded' | 'metric.delta' | 'tier.changed' | 'tier.request.submitted' | 'tier.request.approved' | 'tier.request.rejected';
+export type AchievementLifecycle = 'once' | 'ongoing';
+export type GrantStatus = 'active' | 'expired' | 'superseded';
 //# sourceMappingURL=types.d.ts.map

@@ -2,6 +2,7 @@
  * Layer host overrides on a plugin collection:
  * - `access` / `admin` / `labels`: shallow merge (host wins per key)
  * - `hooks`: append host hook arrays after the plugin’s (plugin runs first)
+ * - `fields`: replace — function receives `{ defaultFields }` (Form Builder–style)
  */
 export function applyCollectionOverrides(collection, override) {
     if (!override)
@@ -18,6 +19,12 @@ export function applyCollectionOverrides(collection, override) {
             hooks[key] = [...base, ...extra];
         }
     }
+    const defaultFields = (collection.fields ?? []);
+    const fields = override.fields == null
+        ? undefined
+        : typeof override.fields === 'function'
+            ? override.fields({ defaultFields })
+            : override.fields;
     return {
         ...collection,
         access: {
@@ -29,6 +36,7 @@ export function applyCollectionOverrides(collection, override) {
             ...override.admin,
         },
         ...(override.labels ? { labels: override.labels } : {}),
+        ...(fields ? { fields } : {}),
         hooks,
     };
 }

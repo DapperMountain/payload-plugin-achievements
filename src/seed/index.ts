@@ -29,6 +29,8 @@ export type AchievementSeedAchievement = {
   slug: string
   description?: AchievementSeedLocalizedText
   scope?: string
+  /** Default `once`. Use `ongoing` when standing is renewed / expired / superseded. */
+  lifecycle?: 'once' | 'ongoing'
   requiresReview?: boolean
   /**
    * Optional host/product JSON on the definition (structure only — not localized copy).
@@ -436,6 +438,7 @@ export async function seedAchievements(payload: Payload, input: AchievementSeedI
     const baseData = {
       slug: achievement.slug,
       scope: achievement.scope,
+      lifecycle: achievement.lifecycle ?? 'once',
       requiresReview: achievement.requiresReview ?? true,
       eligibilityRules,
       completionRules,

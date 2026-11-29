@@ -70,7 +70,9 @@ Current tier and next-tier fill are derived (`resolveCurrentTier`, `resolveTierP
 
 ## Server helpers (trusted)
 
-`recordLog`, `recordMetricChange`, `getMetricLeaderboard`, `resolveMetricValue`, `rebuildMetricBalancesForUser`, `grantAchievement`, `reconcileProgression`, `reconcileUserProgression`, `resolveCurrentTier`, `resolveTierProgress`, `getUserProgress`, `loadUserProgressReviews`, `buildUnlockRequirementLeaves`, `eachRuleLeaf`, `submitAchievementRequest`, `reviewAchievementRequest`, `submitTierRequest`, `reviewTierRequest`, `findTierRequestsForReview`, `logSubject`, `readLogSubject`, `syncProgressionFromLog`, `runReactions` — Local API with `overrideAccess: true`. Pass `req` on nested ops (`security-critical.mdc`).
+`recordLog`, `recordMetricChange`, `getMetricLeaderboard`, `resolveMetricValue`, `rebuildMetricBalancesForUser`, `grantAchievement`, `renewGrant`, `expireGrant`, `supersedeGrant`, `reconcileProgression`, `reconcileUserProgression`, `resolveCurrentTier`, `resolveTierProgress`, `getUserProgress`, `loadUserProgressReviews`, `buildUnlockRequirementLeaves`, `eachRuleLeaf`, `submitAchievementRequest`, `reviewAchievementRequest`, `submitTierRequest`, `reviewTierRequest`, `findTierRequestsForReview`, `logSubject`, `readLogSubject`, `syncProgressionFromLog`, `runReactions` — Local API with `overrideAccess: true`. Pass `req` on nested ops (`security-critical.mdc`).
+
+Definition **`lifecycle`**: `once` (default) or `ongoing`. Ongoing grants use `status` (`active` / `expired` / `superseded`) plus `renewGrant` / `expireGrant` / `supersedeGrant`; `achievement-complete` only counts `active` grants.
 
 `recordLog({ subject })` needs `subjects.collections` and an event type with `requiresSubject`. Event types may **Snapshot actor tiers** so `event-count` can require a rank at write time.
 

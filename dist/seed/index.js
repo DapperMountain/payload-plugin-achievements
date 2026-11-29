@@ -306,9 +306,11 @@ export async function seedAchievements(payload, input) {
         const baseData = {
             slug: achievement.slug,
             scope: achievement.scope,
+            lifecycle: achievement.lifecycle ?? 'once',
             requiresReview: achievement.requiresReview ?? true,
             eligibilityRules,
             completionRules,
+            ...(achievement.metadata !== undefined ? { metadata: achievement.metadata } : {}),
         };
         const existingId = existing.docs[0]?.id;
         if (existingId) {

@@ -4,8 +4,9 @@
  *
  * Transition events always use `from` / `to` (either side may be null):
  * - `tier.changed` — previous ladder step → current step
- * - `achievement.granted` — `from: null`, `to: achievement`
- * - `achievement.revoked` — `from: achievement`, `to: null`
+ * - `achievement.granted` / `achievement.renewed` — `from: null`, `to: achievement`
+ * - `achievement.revoked` / `achievement.expired` / `achievement.superseded` — `from: achievement`, `to: null`
+ *   (`achievement.superseded` may also include `supersededBy` as a grant id ref)
  *
  * Tier-request lifecycle logs (`tier.request.*`) use
  * `{ requestId, status, fromStatus, tier }` (not the from/to transition shape).

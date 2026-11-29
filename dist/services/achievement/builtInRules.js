@@ -191,9 +191,17 @@ async function isAchievementGranted(args) {
         req: args.req,
         where: { and: grantClauses },
     });
-    if (args.requiredId)
-        return grants.docs.length > 0;
+    const isActiveGrant = (doc) => {
+        const status = doc.status;
+        // Missing status = legacy row; treat as active.
+        return status == null || status === 'active';
+    };
+    if (args.requiredId) {
+        return grants.docs.some(isActiveGrant);
+    }
     return grants.docs.some((doc) => {
+        if (!isActiveGrant(doc))
+            return false;
         const achievement = doc.achievement;
         if (achievement && typeof achievement === 'object') {
             return achievement.slug === args.requiredSlug;
