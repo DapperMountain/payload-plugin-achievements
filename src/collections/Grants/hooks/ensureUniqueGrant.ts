@@ -1,8 +1,8 @@
 import type { CollectionBeforeValidateHook, Where } from 'payload'
-import { APIError } from 'payload'
 
 import { collectionOf } from '../../helpers.js'
 import { relationId } from '../../../services/achievement/relationId.js'
+import { throwApiError } from '../../../translations/reqT.js'
 
 /** Reject a second grant of the same achievement for the same user (+ scope). */
 export const ensureUniqueGrant: CollectionBeforeValidateHook = async ({
@@ -37,7 +37,7 @@ export const ensureUniqueGrant: CollectionBeforeValidateHook = async ({
 
   const other = existing.docs[0]
   if (other && (operation === 'create' || relationId(other.id) !== relationId(originalDoc?.id))) {
-    throw new APIError('This achievement is already granted to that user for this scope.', 400)
+    throwApiError(req, 'errorAlreadyGranted', 400)
   }
 
   return data
