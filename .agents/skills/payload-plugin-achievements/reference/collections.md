@@ -62,4 +62,4 @@ Stored totals: `achievement-metric-balances` (`user`, `scope`, `metric`, `value`
 
 ## Reactions
 
-`achievement-reactions`: `trigger` (`event` | `achievement.granted` | `achievement.revoked`) + `action`. Built-in `achievement.grant` takes `targetAchievement`. Host `extensions.actions` add commands; `run` is set-based and runs in-request. Point event triggers at host event types; grant/revoke triggers fire from the grant row.
+`achievement-reactions`: localized `name` (Admin title), `trigger` (`event` | `achievement.granted` | `achievement.revoked`) + `action`. Built-in `achievement.grant` takes `targetAchievement`. Host `extensions.actions` add commands; `run` is set-based and runs in-request. Point event triggers at host event types; grant/revoke triggers fire from the grant row.

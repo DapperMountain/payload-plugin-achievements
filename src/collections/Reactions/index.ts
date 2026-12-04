@@ -36,7 +36,9 @@ export function buildReactionsCollection(): CollectionConfig {
       {
         name: 'name',
         type: 'text',
+        label: tLabel('name'),
         required: true,
+        localized: true,
         index: true,
         admin: {
           description: tLabel('adminLabelForThisReaction'),
