@@ -86,7 +86,7 @@ Turning **Requires review** off approves that row’s pending requests. CLI: `ru
 
 ## Localization
 
-Catalog `name` is localized text; achievement/tier `description` is Lexical (`localized: true` when the host enables localization). `/me` and progress helpers return Lexical as stored. Convert in the UI. Hosts supply `@payloadcms/richtext-lexical` + `lucide-react`; regenerate the import map after install.
+Catalog `name` is localized text (achievements, tiers, metrics, event types, reactions); achievement/tier `description` is Lexical (`localized: true` when the host enables localization). `/me` and progress helpers return Lexical as stored. Convert in the UI. Hosts supply `@payloadcms/richtext-lexical` + `lucide-react`; regenerate the import map after install. Seed reaction titles per locale (upsert against the default locale `name` + scope).
 
 ## More detail
 

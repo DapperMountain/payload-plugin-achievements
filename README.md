@@ -304,6 +304,7 @@ With Payload `localization` enabled, these catalog fields are already `localized
 | --- | --- | --- |
 | Achievements / tiers | `name` (text), `description` (Lexical) | `slug`, rules, flags |
 | Metrics / event types | `name` | `slug`, flags |
+| Reactions | `name` | trigger, action, links |
 
 Tier `icon` is a Lucide picker (stores `sparkles`, `shield`, …). Peer-depend on `@payloadcms/richtext-lexical` and `lucide-react`. After upgrading, regenerate the import map and migrate so `description` columns accept JSON.
 
