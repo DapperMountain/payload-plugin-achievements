@@ -1,6 +1,7 @@
 'use client'
 
 import { useConfig, useFormFields } from '@payloadcms/ui'
+import { formatAdminURL } from 'payload/shared'
 import { useEffect, useMemo, useState } from 'react'
 
 export type EventTypeFlags = {
@@ -81,12 +82,14 @@ export function useEventTypeFlags(eventTypesSlug: string): EventTypeFlags {
     }
 
     const controller = new AbortController()
-    const api = config.routes?.api ?? '/api'
-    const serverURL = config.serverURL ?? ''
-    const url =
-      `${serverURL}${api}/${eventTypesSlug}/${typeId}` +
+    const query =
       `?depth=0&select[requiresActor]=true&select[requiresMetric]=true` +
       `&select[requiresSubject]=true&select[subjectRelationTo]=true&select[slug]=true`
+    const url = formatAdminURL({
+      apiRoute: config.routes?.api ?? '/api',
+      path: `/${eventTypesSlug}/${typeId}${query}`,
+      serverURL: config.serverURL,
+    })
 
     void fetch(url, { credentials: 'include', signal: controller.signal })
       .then(async (res) => {

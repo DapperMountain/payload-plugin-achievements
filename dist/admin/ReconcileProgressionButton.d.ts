@@ -1,6 +1,6 @@
 import React from 'react';
 type ReconcileProgressionButtonProps = {
-    /** Absolute API path including `/api` prefix, e.g. `/api/achievements/reconcile`. */
+    /** Plugin endpoint path (no `/api` prefix), e.g. `/achievements/reconcile`. */
     reconcilePath: string;
 };
 /**

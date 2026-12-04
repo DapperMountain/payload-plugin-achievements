@@ -1,6 +1,7 @@
 'use client';
 import { jsx as _jsx } from "react/jsx-runtime";
 import { Button, toast, useConfig } from '@payloadcms/ui';
+import { formatAdminURL } from 'payload/shared';
 import { useCallback, useState } from 'react';
 import { achievementsKey } from '../translations/keys.js';
 import { usePluginT } from './usePluginT.js';
@@ -17,8 +18,12 @@ export function ReconcileProgressionButton(props) {
             return;
         setBusy(true);
         try {
-            const serverURL = config.serverURL?.replace(/\/$/, '') ?? '';
-            const url = `${serverURL}${reconcilePath.startsWith('/') ? reconcilePath : `/${reconcilePath}`}`;
+            const path = (reconcilePath.startsWith('/') ? reconcilePath : `/${reconcilePath}`);
+            const url = formatAdminURL({
+                apiRoute: config.routes?.api ?? '/api',
+                path,
+                serverURL: config.serverURL,
+            });
             const res = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
@@ -45,6 +50,6 @@ export function ReconcileProgressionButton(props) {
         finally {
             setBusy(false);
         }
-    }, [busy, config.serverURL, reconcilePath, t]);
+    }, [busy, config.routes?.api, config.serverURL, reconcilePath, t]);
     return (_jsx("div", { style: { marginBottom: '1rem' }, children: _jsx(Button, { buttonStyle: "secondary", disabled: busy, onClick: () => void onClick(), children: t(achievementsKey(busy ? 'repairing' : 'repairProgression')) }) }));
 }

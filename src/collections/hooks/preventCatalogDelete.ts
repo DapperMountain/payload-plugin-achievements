@@ -1,8 +1,8 @@
 import type { CollectionBeforeDeleteHook } from 'payload'
-import { APIError } from 'payload'
 
 import { collectionOf } from '../helpers.js'
 import { relationId } from '../../services/achievement/relationId.js'
+import { throwApiError } from '../../translations/reqT.js'
 import { eachRuleLeaf, type LeafVisitor } from './eachRuleLeaf.js'
 
 async function countMatchingLeaves(args: {
@@ -59,7 +59,7 @@ export function preventCatalogDelete(args: {
     })) as { system?: boolean; name?: string } | null
 
     if (doc?.system) {
-      throw new APIError('System catalog entries cannot be deleted.', 400)
+      throwApiError(req, 'errorSystemCatalogCannotDelete', 400)
     }
 
     const parts: string[] = []
@@ -104,7 +104,10 @@ export function preventCatalogDelete(args: {
     }
 
     if (parts.length > 0) {
-      throw new APIError(`Cannot delete "${doc?.name ?? id}": in use by ${parts.join(', ')}.`, 400)
+      throwApiError(req, 'errorCannotDeleteInUse', 400, {
+        name: doc?.name ?? id,
+        reasons: parts.join(', '),
+      })
     }
   }
 }

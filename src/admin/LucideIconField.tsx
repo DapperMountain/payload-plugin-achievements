@@ -1,9 +1,17 @@
 'use client'
 
 import type { TextFieldClientProps } from 'payload'
-import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui'
+import {
+  Button,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Popup,
+  TextInput,
+  useField,
+} from '@payloadcms/ui'
 import { icons } from 'lucide-react'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 
 import { achievementsKey } from '../translations/keys.js'
 import { usePluginT } from './usePluginT.js'
@@ -39,8 +47,32 @@ const ALL_ICONS: IconEntry[] = Object.keys(icons)
 const MAX_VISIBLE = 180
 const CELL = 36
 
+const pickerPanelStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.5rem',
+  maxWidth: 'min(360px, 100vw)',
+  padding: '0.15rem',
+  width: 360,
+}
+
+const iconGridStyle: React.CSSProperties = {
+  display: 'grid',
+  gap: 4,
+  gridTemplateColumns: `repeat(auto-fill, minmax(${CELL}px, 1fr))`,
+  maxHeight: 260,
+  overflowY: 'auto',
+  paddingBottom: 4,
+}
+
+const footerStyle: React.CSSProperties = {
+  color: 'var(--color-text-secondary)',
+  fontSize: 11,
+}
+
 /**
  * Emoji-picker style Lucide field: searchable icon grid, stores kebab-case names.
+ * Trigger/clear/search use Payload Button / TextInput / Popup; the grid stays custom.
  */
 export function LucideIconField(props: TextFieldClientProps) {
   const { field, path: pathFromProps, readOnly } = props
@@ -58,7 +90,6 @@ export function LucideIconField(props: TextFieldClientProps) {
 
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const rootRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(() => {
@@ -77,21 +108,7 @@ export function LucideIconField(props: TextFieldClientProps) {
 
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
     queueMicrotask(() => searchRef.current?.focus())
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
   }, [open])
 
   const pick = useCallback(
@@ -108,164 +125,110 @@ export function LucideIconField(props: TextFieldClientProps) {
     setQuery('')
   }, [setValue])
 
+  const triggerLabel = selected ?? t(achievementsKey('chooseIcon'))
+  const triggerIcon = SelectedIcon ? <SelectedIcon size={18} /> : undefined
+
   return (
-    <div className="field-type" ref={rootRef}>
+    <div className="field-type">
       <FieldLabel label={field?.label ?? t(achievementsKey('icon'))} path={path} required={Boolean(field?.required)} />
 
-      <div style={{ alignItems: 'center', display: 'flex', gap: '0.5rem', position: 'relative' }}>
-        <button
-          aria-expanded={open}
-          aria-haspopup="dialog"
-          disabled={Boolean(readOnly)}
-          onClick={() => setOpen((prev) => !prev)}
-          style={{
-            alignItems: 'center',
-            background: 'var(--theme-input-bg)',
-            border: '1px solid var(--theme-elevation-150)',
-            borderRadius: 'var(--style-radius-s, 4px)',
-            color: 'var(--theme-text)',
-            cursor: readOnly ? 'default' : 'pointer',
-            display: 'inline-flex',
-            gap: '0.5rem',
-            minHeight: 40,
-            minWidth: 160,
-            padding: '0 0.75rem',
-          }}
-          type="button"
-        >
-          <span
-            aria-hidden
-            style={{
-              alignItems: 'center',
-              display: 'inline-flex',
-              height: 22,
-              justifyContent: 'center',
-              width: 22,
-            }}
-          >
-            {SelectedIcon ? (
-              <SelectedIcon size={18} />
-            ) : (
-              <span style={{ color: 'var(--theme-elevation-400)', fontSize: 12 }}>—</span>
-            )}
-          </span>
-          <span style={{ fontSize: 13, opacity: selected ? 1 : 0.55 }}>
-            {selected ?? t(achievementsKey('chooseIcon'))}
-          </span>
-        </button>
-
-        {selected && !readOnly ? (
-          <button
-            onClick={clear}
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--theme-elevation-150)',
-              borderRadius: 'var(--style-radius-s, 4px)',
-              color: 'var(--theme-elevation-600)',
-              cursor: 'pointer',
-              fontSize: 12,
-              height: 40,
-              padding: '0 0.65rem',
-            }}
+      <div style={{ alignItems: 'center', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+        {readOnly ? (
+          <Button
+            buttonStyle="secondary"
+            disabled
+            icon={triggerIcon}
+            iconPosition="left"
+            size="medium"
             type="button"
           >
-            {t(achievementsKey('clear'))}
-          </button>
-        ) : null}
-
-        {open && !readOnly ? (
-          <div
-            role="dialog"
-            style={{
-              background: 'var(--theme-elevation-0)',
-              border: '1px solid var(--theme-elevation-150)',
-              borderRadius: 'var(--style-radius-m, 6px)',
-              boxShadow: '0 8px 28px rgba(0,0,0,0.18)',
-              display: 'flex',
-              flexDirection: 'column',
-              left: 0,
-              maxWidth: 'min(360px, 100vw)',
-              padding: '0.65rem',
-              position: 'absolute',
-              top: 'calc(100% + 6px)',
-              width: 360,
-              zIndex: 40,
+            {triggerLabel}
+          </Button>
+        ) : (
+          <Popup
+            buttonType="custom"
+            onToggleOpen={(active) => {
+              setOpen(active)
+              if (!active) setQuery('')
             }}
+            popupAriaLabel={t(achievementsKey('searchLucideIcons'))}
+            renderButton={(buttonProps) => (
+              <Button
+                aria-expanded={buttonProps['aria-expanded']}
+                aria-haspopup={buttonProps['aria-haspopup']}
+                buttonStyle="secondary"
+                icon={triggerIcon}
+                iconPosition="left"
+                onClick={buttonProps.onClick}
+                onKeyDown={buttonProps.onKeyDown}
+                size="medium"
+                type="button"
+              >
+                {triggerLabel}
+              </Button>
+            )}
+            size="fit-content"
+            theme="auto"
+            verticalAlign="bottom"
           >
-            <input
-              aria-label={t(achievementsKey('searchLucideIcons'))}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t(achievementsKey('searchIcons'))}
-              ref={searchRef}
-              style={{
-                background: 'var(--theme-input-bg)',
-                border: '1px solid var(--theme-elevation-150)',
-                borderRadius: 'var(--style-radius-s, 4px)',
-                color: 'var(--theme-text)',
-                fontSize: 13,
-                marginBottom: '0.5rem',
-                padding: '0.45rem 0.6rem',
-                width: '100%',
-              }}
-              type="search"
-              value={query}
-            />
+            <div style={pickerPanelStyle}>
+              <TextInput
+                htmlAttributes={{
+                  'aria-label': t(achievementsKey('searchLucideIcons')),
+                }}
+                inputRef={searchRef as React.RefObject<HTMLInputElement>}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
+                path={`${path}__lucideSearch`}
+                placeholder={t(achievementsKey('searchIcons'))}
+                size="medium"
+                value={query}
+              />
 
-            <div
-              style={{
-                display: 'grid',
-                gap: 4,
-                gridTemplateColumns: `repeat(auto-fill, minmax(${CELL}px, 1fr))`,
-                maxHeight: 260,
-                overflowY: 'auto',
-                paddingBottom: 4,
-              }}
-            >
-              {filtered.map(({ name, Icon }) => {
-                const isActive = name === selected
-                return (
-                  <button
-                    key={name}
-                    onClick={() => pick(name)}
-                    style={{
-                      alignItems: 'center',
-                      aspectRatio: '1',
-                      background: isActive
-                        ? 'var(--theme-success-100, var(--theme-elevation-100))'
-                        : 'transparent',
-                      border: isActive
-                        ? '1px solid var(--theme-success-500, var(--theme-elevation-400))'
-                        : '1px solid transparent',
-                      borderRadius: 6,
-                      color: 'var(--theme-text)',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      justifyContent: 'center',
-                      padding: 0,
-                    }}
-                    title={name}
-                    type="button"
-                  >
-                    <Icon size={18} />
-                  </button>
-                )
-              })}
-            </div>
+              <div style={iconGridStyle}>
+                {filtered.map(({ name, Icon }) => {
+                  const isActive = name === selected
+                  return (
+                    <button
+                      key={name}
+                      onClick={() => pick(name)}
+                      style={{
+                        alignItems: 'center',
+                        aspectRatio: '1',
+                        background: isActive ? 'var(--color-bg-selected)' : 'transparent',
+                        border: isActive
+                          ? '1px solid var(--color-border-selected)'
+                          : '1px solid transparent',
+                        borderRadius: 'var(--radius-medium)',
+                        color: 'var(--color-text)',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        justifyContent: 'center',
+                        padding: 0,
+                      }}
+                      title={name}
+                      type="button"
+                    >
+                      <Icon size={18} />
+                    </button>
+                  )
+                })}
+              </div>
 
-            <div
-              style={{
-                color: 'var(--theme-elevation-500)',
-                fontSize: 11,
-                marginTop: 6,
-              }}
-            >
-              {totalMatches === 0
-                ? t(achievementsKey('noIconsMatch'))
-                : totalMatches > MAX_VISIBLE
-                  ? t(achievementsKey('showingIcons'), { shown: MAX_VISIBLE, total: totalMatches })
-                  : t(achievementsKey('iconCount'), { count: totalMatches })}
+              <div style={footerStyle}>
+                {totalMatches === 0
+                  ? t(achievementsKey('noIconsMatch'))
+                  : totalMatches > MAX_VISIBLE
+                    ? t(achievementsKey('showingIcons'), { shown: MAX_VISIBLE, total: totalMatches })
+                    : t(achievementsKey('iconCount'), { count: totalMatches })}
+              </div>
             </div>
-          </div>
+          </Popup>
+        )}
+
+        {selected && !readOnly ? (
+          <Button buttonStyle="ghost" onClick={clear} size="medium" type="button">
+            {t(achievementsKey('clear'))}
+          </Button>
         ) : null}
       </div>
 

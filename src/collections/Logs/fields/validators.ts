@@ -10,17 +10,7 @@ import {
 } from '../../../services/achievement/eventTypeRequiresActor.js'
 import { readLogSubject } from '../../../services/achievement/logSubject.js'
 import { relationId } from '../../../services/achievement/relationId.js'
-import { achievementsKey } from '../../../translations/keys.js'
-
-function tMsg(
-  req: { i18n?: { t?: (key: never, vars?: Record<string, unknown>) => string } } | undefined,
-  key: string,
-  vars?: Record<string, unknown>,
-) {
-  const t = req?.i18n?.t as ((k: string, v?: Record<string, unknown>) => string) | undefined
-  if (typeof t === 'function') return t(achievementsKey(key), vars)
-  return achievementsKey(key)
-}
+import { reqT } from '../../../translations/reqT.js'
 
 export const validateActor: Validate = async (value, { data, req }) => {
   if (!req?.payload) return true
@@ -30,7 +20,7 @@ export const validateActor: Validate = async (value, { data, req }) => {
     return true
   }
   if (!relationId(value)) {
-    return tMsg(req, 'validationNeedsActor')
+    return reqT(req, 'validationNeedsActor')
   }
   return true
 }
@@ -44,7 +34,7 @@ export const validateMetric: Validate = async (value, { data, req }) => {
   }
   const metricId = relationId(value)
   if (!metricId) {
-    return tMsg(req, 'validationNeedsMetric')
+    return reqT(req, 'validationNeedsMetric')
   }
 
   const metric = (await req.payload.findByID({
@@ -57,7 +47,7 @@ export const validateMetric: Validate = async (value, { data, req }) => {
   })) as { kind?: string | null; name?: string; slug?: string } | null
 
   if (metric && (metric.kind ?? 'stored') === 'computed') {
-    return tMsg(req, 'validationComputedMetricDelta')
+    return reqT(req, 'validationComputedMetricDelta')
   }
 
   return true
@@ -71,7 +61,7 @@ export const validateChange: Validate = async (value, { data, req }) => {
     return true
   }
   if (typeof value !== 'number' || Number.isNaN(value)) {
-    return tMsg(req, 'validationNeedsChange')
+    return reqT(req, 'validationNeedsChange')
   }
   return true
 }
@@ -96,11 +86,11 @@ export const validateSubject: Validate = async (value, { data, req }) => {
   }
 
   if (!subject) {
-    return tMsg(req, 'validationNeedsSubject')
+    return reqT(req, 'validationNeedsSubject')
   }
 
   if (!allowlist.includes(subject.relationTo)) {
-    return tMsg(req, 'validationSubjectNotAllowlisted', { collection: subject.relationTo })
+    return reqT(req, 'validationSubjectNotAllowlisted', { collection: subject.relationTo })
   }
 
   const allowed = await eventTypeSubjectRelationTo({
@@ -109,7 +99,7 @@ export const validateSubject: Validate = async (value, { data, req }) => {
     typeIdOrDoc: typeId,
   })
   if (allowed.length > 0 && !allowed.includes(subject.relationTo)) {
-    return tMsg(req, 'validationSubjectNotAllowed', { collections: allowed.join(', ') })
+    return reqT(req, 'validationSubjectNotAllowed', { collections: allowed.join(', ') })
   }
 
   return true

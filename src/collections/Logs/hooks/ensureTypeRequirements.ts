@@ -1,16 +1,14 @@
 import type { CollectionBeforeValidateHook } from 'payload'
-import { APIError } from 'payload'
 
 import { getAchievementOptions } from '../../../options-store.js'
 import { collectionOf } from '../../../collections/helpers.js'
 import {
-  eventTypeRequiresActor,
-  eventTypeRequiresMetric,
   eventTypeSubjectRelationTo,
   getEventTypeFlags,
 } from '../../../services/achievement/eventTypeRequiresActor.js'
 import { readLogSubject } from '../../../services/achievement/logSubject.js'
 import { relationId } from '../../../services/achievement/relationId.js'
+import { throwApiError } from '../../../translations/reqT.js'
 
 export const ensureTypeRequirements: CollectionBeforeValidateHook = async ({ data, req }) => {
   if (!data) return data
@@ -25,17 +23,17 @@ export const ensureTypeRequirements: CollectionBeforeValidateHook = async ({ dat
   })
 
   if (flags.requiresActor && !relationId((data as { actor?: unknown }).actor)) {
-    throw new APIError('This log type needs an actor (who caused it).', 400)
+    throwApiError(req, 'validationNeedsActor', 400)
   }
 
   if (flags.requiresMetric) {
     const metricId = relationId((data as { metric?: unknown }).metric)
     if (!metricId) {
-      throw new APIError('This log type needs a metric.', 400)
+      throwApiError(req, 'validationNeedsMetric', 400)
     }
     const change = (data as { change?: unknown }).change
     if (typeof change !== 'number' || Number.isNaN(change)) {
-      throw new APIError('This log type needs a change amount.', 400)
+      throwApiError(req, 'validationNeedsChange', 400)
     }
 
     const metric = (await req.payload.findByID({
@@ -48,17 +46,14 @@ export const ensureTypeRequirements: CollectionBeforeValidateHook = async ({ dat
     })) as { kind?: string | null } | null
 
     if (metric && (metric.kind ?? 'stored') === 'computed') {
-      throw new APIError(
-        'Computed metrics cannot be changed with a metric delta. Use a stored metric such as Points.',
-        400,
-      )
+      throwApiError(req, 'validationComputedMetricDelta', 400)
     }
   }
 
   if (flags.requiresSubject && getAchievementOptions().subjectCollections.length > 0) {
     const subject = readLogSubject((data as { subject?: unknown }).subject)
     if (!subject) {
-      throw new APIError('This log type needs a subject (the host document it is about).', 400)
+      throwApiError(req, 'validationNeedsSubject', 400)
     }
 
     const allowed = await eventTypeSubjectRelationTo({
@@ -67,10 +62,9 @@ export const ensureTypeRequirements: CollectionBeforeValidateHook = async ({ dat
       typeIdOrDoc: typeId,
     })
     if (allowed.length > 0 && !allowed.includes(subject.relationTo)) {
-      throw new APIError(
-        `This log type only allows subjects from: ${allowed.join(', ')}.`,
-        400,
-      )
+      throwApiError(req, 'validationSubjectNotAllowed', 400, {
+        collections: allowed.join(', '),
+      })
     }
   }
 

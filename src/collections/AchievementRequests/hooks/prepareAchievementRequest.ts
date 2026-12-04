@@ -10,6 +10,7 @@ import { CTX_SYSTEM_REQUEST } from '../../../services/achievement/contextFlags.j
 import { evaluateRules, ruleGroupHasProgressRequirements, type RuleGroup } from '../../../services/achievement/evaluateRules.js'
 import { grantAchievement } from '../../../services/achievement/submitAchievementRequest.js'
 import { relationId } from '../../../services/achievement/relationId.js'
+import { throwApiError } from '../../../translations/reqT.js'
 
 type AchievementDoc = {
   id: string
@@ -31,7 +32,7 @@ async function resolveAchievement(args: {
 }): Promise<AchievementDoc> {
   const achievementId = relationId(args.data.achievement)
   if (!achievementId) {
-    throw new APIError('achievement required', 400)
+    throwApiError(args.req, 'errorAchievementRequired', 400)
   }
 
   const doc = (await args.req.payload.findByID({
@@ -41,7 +42,7 @@ async function resolveAchievement(args: {
     overrideAccess: true,
     req: args.req,
   })) as AchievementDoc | null
-  if (!doc) throw new APIError(`Unknown achievement: ${achievementId}`, 400)
+  if (!doc) throwApiError(args.req, 'errorUnknownAchievement', 400, { id: achievementId })
   return doc
 }
 
@@ -67,12 +68,12 @@ export const prepareAchievementRequest: CollectionBeforeValidateHook = async ({
       data.user = userId
     } else {
       const bound = relationId((data as { user?: unknown }).user)
-      if (!bound) throw new APIError('user required', 400)
+      if (!bound) throwApiError(req, 'errorUserRequired', 400)
       data.user = bound
     }
 
     const userId = relationId((data as { user?: unknown }).user)
-    if (!userId) throw new APIError('user required', 400)
+    if (!userId) throwApiError(req, 'errorUserRequired', 400)
 
     const scopeId = scopeIdOf(data as Record<string, unknown>)
     const achievement = await resolveAchievement({
@@ -83,10 +84,7 @@ export const prepareAchievementRequest: CollectionBeforeValidateHook = async ({
     data.achievement = achievement.id
 
     if (!system && ruleGroupHasProgressRequirements(achievement.completionRules as never)) {
-      throw new APIError(
-        'This achievement is granted automatically when its completion rules pass.',
-        400,
-      )
+      throwApiError(req, 'errorGrantedAutomatically', 400)
     }
 
     if (!system) {
@@ -98,7 +96,7 @@ export const prepareAchievementRequest: CollectionBeforeValidateHook = async ({
         scopeId,
       })
       if (!eligible) {
-        throw new APIError('Eligibility rules not met for this achievement.', 400)
+        throwApiError(req, 'errorEligibilityRulesNotMet', 400)
       }
     }
 
@@ -142,7 +140,7 @@ export const grantOnApprovedRequest: CollectionAfterChangeHook = async ({
   const achievementId = relationId((doc as { achievement?: unknown }).achievement)
   const userId = relationId((doc as { user?: unknown }).user)
   if (!achievementId || !userId) {
-    throw new APIError('Approved request missing achievement or user', 400)
+    throwApiError(req, 'errorApprovedRequestIncomplete', 400)
   }
 
   const scopeId = scopeIdOf(doc as unknown as Record<string, unknown>)

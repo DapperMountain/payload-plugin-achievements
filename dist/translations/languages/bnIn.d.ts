@@ -9,6 +9,19 @@ export declare const bnInTranslations: {
         readonly validationNeedsSubject: "এই লগ টাইপের জন্য একটি সাবজেক্ট দরকার (যে হোস্ট ডকুমেন্ট নিয়ে)।";
         readonly validationSubjectNotAllowlisted: "সাবজেক্ট কালেকশন \"{{collection}}\" প্লাগইনের সাবজেক্ট অ্যালাউলিস্টে নেই।";
         readonly validationSubjectNotAllowed: "এই লগ টাইপ শুধু এগুলো থেকে সাবজেক্ট নেয়: {{collections}}।";
+        readonly errorAlreadyGranted: "এই অর্জনটি এই স্কোপের জন্য ওই ইউজারকে আগেই দেওয়া হয়েছে।";
+        readonly errorSystemCatalogCannotDelete: "সিস্টেম ক্যাটালগের এন্ট্রি ডিলিট করা যাবে না।";
+        readonly errorCannotDeleteInUse: "“{{name}}” ডিলিট করা যাবে না: {{reasons}} এটি ব্যবহার করছে।";
+        readonly errorAchievementRequired: "অর্জন আবশ্যক।";
+        readonly errorUnknownAchievement: "অজানা অর্জন: {{id}}।";
+        readonly errorUserRequired: "ইউজার আবশ্যক।";
+        readonly errorTierRequired: "টিয়ার আবশ্যক।";
+        readonly errorUnknownTier: "অজানা টিয়ার: {{id}}।";
+        readonly errorTierDoesNotRequireReview: "এই টিয়ারের জন্য রিভিউয়ের প্রয়োজন নেই।";
+        readonly errorUnlockRulesNotMet: "এই টিয়ারের আনলক রুল পূরণ হয়নি।";
+        readonly errorEligibilityRulesNotMet: "এই অর্জনের যোগ্যতার নিয়ম পূরণ হয়নি।";
+        readonly errorGrantedAutomatically: "কমপ্লিশন রুল পূরণ হলে এই অর্জনটি স্বয়ংক্রিয়ভাবে দেওয়া হয়।";
+        readonly errorApprovedRequestIncomplete: "অনুমোদিত অনুরোধে অর্জন বা ইউজার নেই।";
         readonly aShortNoteAboutWhyThisWasRecorded: "এটি কেন রেকর্ড হয়েছে তার সংক্ষিপ্ত নোট।";
         readonly achievement: "অর্জন";
         readonly achievementComplete: "অর্জন সম্পূর্ণ";
@@ -137,7 +150,7 @@ export declare const bnInTranslations: {
         readonly storedMetricTotalsPerUserAndScopeUpdated: "প্রতি ইউজার (ও স্কোপ) স্টোর্ড মেট্রিক টোটাল। recordMetricChange আপডেট করে; reconcile দিয়ে রিপেয়ার করুন। কম্পিউটেড মেট্রিকের জন্য নয়।";
         readonly storedSumOfMetricDeltaLogsViaBalances: "স্টোর্ড = metric.delta লগের যোগ (ব্যালেন্স দিয়ে)। কম্পিউটেড = ডেরিভড ভ্যালু।";
         readonly subject: "সাবজেক্ট";
-        readonly superseded: "Superseded";
+        readonly superseded: "প্রতিস্থাপিত";
         readonly system: "সিস্টেম";
         readonly theirGrantsAndOpenRequests: "তাদের গ্রান্ট ও ওপেন রিকোয়েস্ট।";
         readonly theyMustAlreadyHaveThisAchievement: "তাদের ইতিমধ্যে এই অর্জন থাকতে হবে।";

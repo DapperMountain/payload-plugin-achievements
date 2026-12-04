@@ -11,6 +11,7 @@ import { evaluateRules } from '../../../services/achievement/evaluateRules.js'
 import { catalogRef } from '../../../services/achievement/logData.js'
 import { recordLog, syncTierChangedLog } from '../../../services/achievement/recordEvent.js'
 import { relationId } from '../../../services/achievement/relationId.js'
+import { throwApiError } from '../../../translations/reqT.js'
 
 function scopeIdOf(data: Record<string, unknown> | undefined): string | null {
   return relationId(data?.scope)
@@ -50,15 +51,15 @@ export const prepareTierRequest: CollectionBeforeValidateHook = async ({
       data.user = userId
     } else {
       const bound = relationId((data as { user?: unknown }).user)
-      if (!bound) throw new APIError('user required', 400)
+      if (!bound) throwApiError(req, 'errorUserRequired', 400)
       data.user = bound
     }
 
     const userId = relationId((data as { user?: unknown }).user)
-    if (!userId) throw new APIError('user required', 400)
+    if (!userId) throwApiError(req, 'errorUserRequired', 400)
 
     const tierId = relationId((data as { tier?: unknown }).tier)
-    if (!tierId) throw new APIError('tier required', 400)
+    if (!tierId) throwApiError(req, 'errorTierRequired', 400)
 
     const tier = (await req.payload.findByID({
       collection: collectionOf('tiers'),
@@ -67,9 +68,9 @@ export const prepareTierRequest: CollectionBeforeValidateHook = async ({
       overrideAccess: true,
       req,
     })) as TierDoc | null
-    if (!tier) throw new APIError(`Unknown tier: ${tierId}`, 400)
+    if (!tier) throwApiError(req, 'errorUnknownTier', 400, { id: tierId })
     if (tier.requiresReview !== true) {
-      throw new APIError('This tier does not require review.', 400)
+      throwApiError(req, 'errorTierDoesNotRequireReview', 400)
     }
 
     data.tier = tierId
@@ -84,7 +85,7 @@ export const prepareTierRequest: CollectionBeforeValidateHook = async ({
         scopeId,
       })
       if (!unlocked) {
-        throw new APIError('Unlock rules not met for this tier.', 400)
+        throwApiError(req, 'errorUnlockRulesNotMet', 400)
       }
       // Members cannot self-approve; only reviewers / system may set approved|rejected.
       data.status = 'pending'
@@ -123,7 +124,7 @@ export const prepareTierRequest: CollectionBeforeValidateHook = async ({
           scopeId,
         })
         if (!unlocked) {
-          throw new APIError('Unlock rules not met for this tier.', 400)
+          throwApiError(req, 'errorUnlockRulesNotMet', 400)
         }
       }
     }
