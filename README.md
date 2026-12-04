@@ -18,7 +18,7 @@ You describe what people can earn and what has to happen first. Your app records
 
 | Plugin line | Payload | Notes |
 | ----------- | ------- | ----- |
-| **`1.x`** (this package — e.g. `1.1.0`) | **4** (`^4.0.0-beta.1` / `^4.0.0`) | Current line. Opt out of P4 default versions/authorship on high-churn collections. |
+| **`1.x`** (this package — e.g. `1.1.1`) | **4** (`^4.0.0-beta.1` / `^4.0.0`) | Current line. Opt out of P4 default versions/authorship on high-churn collections. |
 | **`0.6.x`** | **3** (`^3.89`) | Last Payload 3 line. Same product features (reactions, composites, etc.). Stay on `0.6.x` until you upgrade the host to Payload 4. |
 
 One published version cannot peer both Payload majors (Admin field types and collection defaults diverge). Pick the line that matches your host.
@@ -38,7 +38,7 @@ Plugin collections opt out of Payload 4’s default versions and authorship (app
 
 ```bash
 # Payload 4 hosts
-bun add @dappermountain/payload-plugin-achievements@^1.1.0
+bun add @dappermountain/payload-plugin-achievements@^1.1.1
 
 # Payload 3 hosts (stay on the 0.6 line)
 bun add @dappermountain/payload-plugin-achievements@0.6
@@ -358,7 +358,7 @@ achievementPlugin({
 | Option | Default | Notes |
 | --- | --- | --- |
 | `prefix` | `'achievement'` | Default slugs, REST paths, and table names. |
-| `adminGroup` | `t('plugin-achievements:adminGroup')` | Sidebar group (en: Achievements / es: Logros). Accepts a string, locale map, or label function. `false` leaves collections ungrouped. |
+| `adminGroup` | locale map from `plugin-achievements:adminGroup` | Sidebar group (en: Achievements / es: Logros). Prefer a string or locale map — Payload does not resolve `admin.group` functions in the client config. `false` leaves collections ungrouped. |
 | `slugs` | derived | Absolute slug per key (ignores `prefix` for that key). |
 | `overrides` | unset | `access`, `admin`, `hooks`, `labels`, `fields`. Access keys replace; hook arrays append after plugin hooks; `admin` / `labels` merge shallowly; `fields` replaces the list (use `({ defaultFields }) => …` to wrap). |
 
