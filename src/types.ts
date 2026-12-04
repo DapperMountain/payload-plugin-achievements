@@ -130,8 +130,9 @@ export type AchievementCollectionsOptions = {
   prefix?: string
   /**
    * Admin sidebar group for all plugin collections.
-   * Default: `t('plugin-achievements:adminGroup')` (en: Achievements / es: Logros).
-   * Pass `false` to leave ungrouped. Accepts a string, locale map, or label function.
+   * Default: locale map built from `plugin-achievements:adminGroup` (en: Achievements / es: Logros).
+   * Prefer a string or locale map — Payload does not resolve `admin.group` functions in the
+   * client collection config (RSC serialization error). Pass `false` to leave ungrouped.
    */
   adminGroup?: string | false | Record<string, string> | ((args: { t: (key: string) => string }) => string)
   /** Absolute slug overrides (ignore `prefix` for that key). */

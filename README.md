@@ -358,7 +358,7 @@ achievementPlugin({
 | Option | Default | Notes |
 | --- | --- | --- |
 | `prefix` | `'achievement'` | Default slugs, REST paths, and table names. |
-| `adminGroup` | `t('plugin-achievements:adminGroup')` | Sidebar group (en: Achievements / es: Logros). Accepts a string, locale map, or label function. `false` leaves collections ungrouped. |
+| `adminGroup` | locale map from `plugin-achievements:adminGroup` | Sidebar group (en: Achievements / es: Logros). Prefer a string or locale map — Payload does not resolve `admin.group` functions in the client config. `false` leaves collections ungrouped. |
 | `slugs` | derived | Absolute slug per key (ignores `prefix` for that key). |
 | `overrides` | unset | `access`, `admin`, `hooks`, `labels`, `fields`. Access keys replace; hook arrays append after plugin hooks; `admin` / `labels` merge shallowly; `fields` replaces the list (use `({ defaultFields }) => …` to wrap). |
 

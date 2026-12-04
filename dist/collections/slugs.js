@@ -1,4 +1,4 @@
-import { tLabel } from '../adminLabel.js';
+import { translations } from '../translations/index.js';
 /**
  * Default slug prefix — always applied unless a per-collection `slugs` override is set.
  * Drives collection slug, REST `/api/{slug}`, and default DB table names.
@@ -22,8 +22,16 @@ export const DEFAULT_COLLECTION_BASE_SLUGS = {
     metricBalances: 'metric-balances',
     reactions: 'reactions',
 };
-/** Default sidebar group — resolved via `t('plugin-achievements:adminGroup')`. */
-export const DEFAULT_ADMIN_GROUP = tLabel('adminGroup');
+/**
+ * Default sidebar group — static locale map (not a `tLabel` function).
+ * Payload's client collection config copies `admin.group` through without
+ * resolving functions (unlike `admin.description`), which crashes RSC
+ * serialization with "Functions cannot be passed directly to Client Components".
+ */
+export const DEFAULT_ADMIN_GROUP = Object.fromEntries(Object.entries(translations).map(([locale, table]) => [
+    locale,
+    table['plugin-achievements'].adminGroup,
+]));
 /**
  * Resolve final collection slugs from plugin options.
  * Per-key `collections.slugs` overrides are absolute (ignore `prefix`);
