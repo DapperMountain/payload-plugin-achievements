@@ -2,6 +2,9 @@ export { DEFAULT_ACHIEVEMENT_METRIC, DEFAULT_ACHIEVEMENT_METRIC_SLUG, ENGINE_EVE
 export { achievementPlugin } from './plugin.js';
 export { seedAchievementCatalog, seedAchievements } from './seed/index.js';
 export { evaluateRules, evaluateRuleProgress, collectAchievementCompleteRefs, buildCatalogProgressGroups, buildUnlockRequirementLeaves, getUserProgress, loadUserProgressReviews, getMetricLeaderboard, grantAchievement, renewGrant, expireGrant, supersedeGrant, loadMetricDoc, recordEvent, recordLog, recordMetricChange, rebuildMetricBalance, rebuildMetricBalancesForUser, reconcileProgression, reconcileUserProgression, releasePendingAchievementReviews, releasePendingTierReviews, resolveCurrentTier, resolveElapsedAnchor, resolveMetricValue, resolveTierProgress, findTierRequestsForReview, reviewAchievementRequest, reviewTierRequest, submitAchievementRequest, submitTierRequest, syncTierChangedLog, syncTierProgression, syncCompositeProgression, syncProgressionFromLog, runReactions, catalogRef, transitionLogData, transitionToId, logSubject, readLogSubject, validateRuleGroup, validateRuleNode, } from './services/achievement/index.js';
+export { adminDescription, adminEntityDescription, adminLabel, tDescription, tEntityDescription, tLabel, } from './adminLabel.js';
+export { achievementsKey, PLUGIN_ACHIEVEMENTS_I18N } from './translations/keys.js';
+export { translations as achievementsTranslations } from './translations/index.js';
 export { DEFAULT_COLLECTION_BASE_SLUGS, DEFAULT_COLLECTION_PREFIX, DEFAULT_ADMIN_GROUP } from './collections/slugs.js';
 export { DEFAULT_ME_ENDPOINT_PATH, DEFAULT_LEADERBOARD_ENDPOINT_PATH, DEFAULT_RECONCILE_ENDPOINT_PATH, resolveSubjectCollections, resolveSubjectCollectionsFromConfig, } from './defaults.js';
 export { collectionOf, slugOf } from './collections/helpers.js';

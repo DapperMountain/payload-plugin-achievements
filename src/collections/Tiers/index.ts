@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import { collectionAdmin, columnsWithOptionalScope, optionalFields, slugOf } from '../helpers.js'
 import { buildRuleTreeFields, localizedDescriptionField, localizedNameField, scopeField } from '../fields/index.js'
 import { getAchievementOptions } from '../../options-store.js'
@@ -11,13 +12,16 @@ export function buildTiersCollection(): CollectionConfig {
 
   return {
     slug: slugOf('tiers'),
+    labels: {
+      singular: tLabel('tier'),
+      plural: tLabel('tiers'),
+    },
     access: { ...access },
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'name',
       defaultColumns: columnsWithOptionalScope(['name', 'slug', 'rank', 'requiresReview', 'scope']),
-      description:
-        'Unlock rules decide when someone reaches this step. Current tier is derived by walking the ladder (lowest rank first). Tiers with Requires review also need an approved tier request.',
+      description: tEntityDescription('unlockRulesDecideWhenSomeoneReachesThisStep'),
     }),
     fields: [
       ...optionalFields(scopeField()),
@@ -31,6 +35,7 @@ export function buildTiersCollection(): CollectionConfig {
             required: true,
             unique: true,
             index: true,
+            label: tLabel('slug'),
             admin: { width: '35%' },
           },
           {
@@ -38,9 +43,10 @@ export function buildTiersCollection(): CollectionConfig {
             type: 'number',
             required: true,
             defaultValue: 0,
+            label: tLabel('rank'),
             admin: {
               width: '25%',
-              description: 'Lower numbers are earlier on the ladder (0 is the first step).',
+              description: tLabel('lowerNumbersAreEarlierOnTheLadder0'),
             },
           },
         ],
@@ -52,10 +58,10 @@ export function buildTiersCollection(): CollectionConfig {
           {
             name: 'icon',
             type: 'text',
+            label: tLabel('icon'),
             admin: {
               width: mediaCollection ? '50%' : '100%',
-              description:
-                'Optional Lucide icon for the rank ladder when no image is set (searchable by name).',
+              description: tLabel('optionalLucideIconForTheRankLadderWhen'),
               components: {
                 Field: '@dappermountain/payload-plugin-achievements/client#LucideIconField',
               },
@@ -67,9 +73,10 @@ export function buildTiersCollection(): CollectionConfig {
                   name: 'image',
                   type: 'upload',
                   relationTo: mediaCollection,
+                  label: tLabel('image'),
                   admin: {
                     width: '50%',
-                    description: 'Optional badge image. Wins over icon when both are set.',
+                    description: tLabel('optionalBadgeImageWinsOverIconWhenBoth'),
                   },
                 },
               ]
@@ -80,18 +87,17 @@ export function buildTiersCollection(): CollectionConfig {
         name: 'requiresReview',
         type: 'checkbox',
         defaultValue: false,
+        label: tLabel('requiresReview'),
         admin: {
-          description:
-            'When enabled, unlock rules alone are not enough — an approved tier request is required before this step becomes the member’s current tier. Turning it off approves pending requests for this tier automatically.',
+          description: tLabel('whenEnabledUnlockRulesAloneAreNotEnough'),
         },
       },
       {
         name: 'unlockRules',
         type: 'group',
-        label: 'Unlock rules',
+        label: tLabel('unlockRules'),
         admin: {
-          description:
-            'Rules that must pass to unlock this tier (all-of or any-of). Empty rules mean this step is open. Current tier is derived by walking ranks; optional tier.changed logs record moves.',
+          description: tLabel('rulesThatMustPassToUnlockThisTier'),
         },
         fields: buildRuleTreeFields({ site: 'unlock' }),
       },

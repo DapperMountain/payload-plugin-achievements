@@ -2,12 +2,15 @@
 import { jsx as _jsx } from "react/jsx-runtime";
 import { Button, toast, useConfig } from '@payloadcms/ui';
 import { useCallback, useState } from 'react';
+import { achievementsKey } from '../translations/keys.js';
+import { usePluginT } from './usePluginT.js';
 /**
  * Grants list control — runs progression reconcile for all users with grants.
  */
 export function ReconcileProgressionButton(props) {
     const { reconcilePath } = props;
     const { config } = useConfig();
+    const t = usePluginT();
     const [busy, setBusy] = useState(false);
     const onClick = useCallback(async () => {
         if (busy)
@@ -24,18 +27,24 @@ export function ReconcileProgressionButton(props) {
             });
             const json = (await res.json().catch(() => null));
             if (!res.ok) {
-                const message = json?.errors?.[0]?.message ?? `Request failed (${res.status})`;
+                const message = json?.errors?.[0]?.message ?? t(achievementsKey('requestFailedStatus'), { status: res.status });
                 toast.error(message);
                 return;
             }
-            toast.success(`Repair complete — users ${json?.usersScanned ?? 0}, grants ${json?.compositesGranted ?? 0}, logs ${json?.grantedLogsBackfilled ?? 0}, requests ${json?.achievementRequestsEnsured ?? 0}, tier requests ${json?.tierRequestsEnsured ?? 0}`);
+            toast.success(t(achievementsKey('repairComplete'), {
+                users: json?.usersScanned ?? 0,
+                grants: json?.compositesGranted ?? 0,
+                logs: json?.grantedLogsBackfilled ?? 0,
+                requests: json?.achievementRequestsEnsured ?? 0,
+                tierRequests: json?.tierRequestsEnsured ?? 0,
+            }));
         }
         catch (error) {
-            toast.error(error instanceof Error ? error.message : 'Repair failed');
+            toast.error(error instanceof Error ? error.message : t(achievementsKey('repairFailed')));
         }
         finally {
             setBusy(false);
         }
-    }, [busy, config.serverURL, reconcilePath]);
-    return (_jsx("div", { style: { marginBottom: '1rem' }, children: _jsx(Button, { buttonStyle: "secondary", disabled: busy, onClick: () => void onClick(), children: busy ? 'Repairing…' : 'Repair progression' }) }));
+    }, [busy, config.serverURL, reconcilePath, t]);
+    return (_jsx("div", { style: { marginBottom: '1rem' }, children: _jsx(Button, { buttonStyle: "secondary", disabled: busy, onClick: () => void onClick(), children: t(achievementsKey(busy ? 'repairing' : 'repairProgression')) }) }));
 }

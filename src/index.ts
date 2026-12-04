@@ -106,6 +106,16 @@ export type {
   AchievementSubjectsOptions,
   AchievementUsersOptions,
 } from './types.js'
+export {
+  adminDescription,
+  adminEntityDescription,
+  adminLabel,
+  tDescription,
+  tEntityDescription,
+  tLabel,
+} from './adminLabel.js'
+export { achievementsKey, PLUGIN_ACHIEVEMENTS_I18N } from './translations/keys.js'
+export { translations as achievementsTranslations } from './translations/index.js'
 export { DEFAULT_COLLECTION_BASE_SLUGS, DEFAULT_COLLECTION_PREFIX, DEFAULT_ADMIN_GROUP } from './collections/slugs.js'
 export {
   DEFAULT_ME_ENDPOINT_PATH,

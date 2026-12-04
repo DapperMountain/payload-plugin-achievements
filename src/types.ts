@@ -130,9 +130,10 @@ export type AchievementCollectionsOptions = {
   prefix?: string
   /**
    * Admin sidebar group for all plugin collections.
-   * Default: `'Achievements'`. Pass `false` to leave ungrouped.
+   * Default: `t('plugin-achievements:adminGroup')` (en: Achievements / es: Logros).
+   * Pass `false` to leave ungrouped. Accepts a string, locale map, or label function.
    */
-  adminGroup?: string | false
+  adminGroup?: string | false | Record<string, string> | ((args: { t: (key: string) => string }) => string)
   /** Absolute slug overrides (ignore `prefix` for that key). */
   slugs?: Partial<Record<AchievementCollectionKey, string>>
   /**

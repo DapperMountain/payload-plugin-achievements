@@ -1,3 +1,4 @@
+import { tLabel } from '../../adminLabel.js';
 import { getHostRuleTypeAdminEntries } from '../../extensions/registry.js';
 import { getAchievementOptions } from '../../options-store.js';
 import { catalogFilterOptions } from './catalogFilter.js';
@@ -11,8 +12,8 @@ function combinatorField(visibleWhenGroup) {
         required: true,
         defaultValue: 'and',
         options: [
-            { label: 'All of these', value: 'and' },
-            { label: 'Any of these', value: 'or' },
+            { label: tLabel('allOfThese'), value: 'and' },
+            { label: tLabel('anyOfThese'), value: 'or' },
         ],
         ...(visibleWhenGroup
             ? { admin: { condition: (_, sibling) => sibling?.type === 'group' } }
@@ -39,13 +40,14 @@ function ruleTypeSelect(includeGroup) {
         name: 'type',
         type: 'select',
         required: true,
+        label: tLabel('type'),
         options: [
-            { label: 'Tier at least', value: 'tier-at-least' },
-            { label: 'Achievement complete', value: 'achievement-complete' },
-            { label: 'Metric minimum', value: 'metric-minimum' },
-            { label: 'Event count', value: 'event-count' },
+            { label: tLabel('tierAtLeast'), value: 'tier-at-least' },
+            { label: tLabel('achievementComplete'), value: 'achievement-complete' },
+            { label: tLabel('metricMinimum'), value: 'metric-minimum' },
+            { label: tLabel('eventCount'), value: 'event-count' },
             ...hostRuleTypeOptions(),
-            ...(includeGroup ? [{ label: 'Group', value: 'group' }] : []),
+            ...(includeGroup ? [{ label: tLabel('group'), value: 'group' }] : []),
         ],
     };
 }
@@ -56,9 +58,10 @@ function ruleParamFields() {
             type: 'relationship',
             relationTo: collectionOf('tiers'),
             filterOptions: catalogFilterOptions,
+            label: tLabel('tier'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'tier-at-least',
-                description: 'They must be at least this tier.',
+                description: tLabel('theyMustBeAtLeastThisTier'),
             },
         },
         {
@@ -66,9 +69,10 @@ function ruleParamFields() {
             type: 'relationship',
             relationTo: collectionOf('achievements'),
             filterOptions: catalogFilterOptions,
+            label: tLabel('achievement'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'achievement-complete',
-                description: 'They must already have this achievement.',
+                description: tLabel('theyMustAlreadyHaveThisAchievement'),
             },
         },
         {
@@ -76,17 +80,19 @@ function ruleParamFields() {
             type: 'relationship',
             relationTo: collectionOf('metrics'),
             filterOptions: catalogFilterOptions,
+            label: tLabel('metric'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'metric-minimum',
-                description: 'Which score to check.',
+                description: tLabel('whichScoreToCheck'),
             },
         },
         {
             name: 'minimum',
             type: 'number',
+            label: tLabel('minimum'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'metric-minimum',
-                description: 'They need at least this much.',
+                description: tLabel('theyNeedAtLeastThisMuch'),
             },
         },
         {
@@ -94,17 +100,19 @@ function ruleParamFields() {
             type: 'relationship',
             relationTo: collectionOf('eventTypes'),
             filterOptions: catalogFilterOptions,
+            label: tLabel('eventType'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'event-count',
-                description: 'Event type to count.',
+                description: tLabel('eventTypeToCount'),
             },
         },
         {
             name: 'count',
             type: 'number',
+            label: tLabel('count'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'event-count',
-                description: 'How many times it needs to have happened.',
+                description: tLabel('howManyTimesItNeedsToHaveHappened'),
             },
         },
         {
@@ -112,9 +120,10 @@ function ruleParamFields() {
             type: 'relationship',
             relationTo: collectionOf('tiers'),
             filterOptions: catalogFilterOptions,
+            label: tLabel('actorTier'),
             admin: {
                 condition: (_, sibling) => sibling?.type === 'event-count',
-                description: 'Only count events whose actor held at least this tier in this scope when the event was written. Requires the event type to snapshot actor tiers. Leave empty to count every matching event.',
+                description: tLabel('onlyCountEventsWhoseActorHeldAtLeast'),
             },
         },
         ...hostRuleParamFields(),
@@ -229,7 +238,7 @@ export function buildRuleTreeFields(args) {
             name: 'rules',
             type: 'array',
             dbName,
-            labels: { singular: 'Rule', plural: 'Rules' },
+            labels: { singular: tLabel('rule'), plural: tLabel('rules') },
             fields: [
                 ruleTypeSelect(true),
                 ...ruleParamFields(),
@@ -238,7 +247,7 @@ export function buildRuleTreeFields(args) {
                     name: 'rules',
                     type: 'array',
                     dbName: nestedDbName,
-                    labels: { singular: 'Rule', plural: 'Rules' },
+                    labels: { singular: tLabel('rule'), plural: tLabel('rules') },
                     admin: { condition: (_, sibling) => sibling?.type === 'group' },
                     fields: buildRuleLeafFields(),
                 },

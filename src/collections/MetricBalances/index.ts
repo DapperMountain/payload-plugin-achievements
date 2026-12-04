@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import {
   collectionAdmin,
   collectionOf,
@@ -14,13 +15,16 @@ import { hooks } from './hooks/index.js'
 export function buildMetricBalancesCollection(): CollectionConfig {
   return {
     slug: slugOf('metricBalances'),
+    labels: {
+      singular: tLabel('metricBalance'),
+      plural: tLabel('metricBalances'),
+    },
     access: { ...access },
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'key',
       defaultColumns: columnsWithOptionalScope(['metric', 'user', 'value', 'scope', 'updatedAt']),
-      description:
-        'Stored metric totals per user (and scope). Updated by recordMetricChange; repair with reconcile. Not for computed metrics.',
+      description: tEntityDescription('storedMetricTotalsPerUserAndScopeUpdated'),
     }),
     fields: [
       userField(),
@@ -31,6 +35,7 @@ export function buildMetricBalancesCollection(): CollectionConfig {
         relationTo: collectionOf('metrics'),
         required: true,
         index: true,
+        label: tLabel('metric'),
       },
       {
         name: 'value',
@@ -39,7 +44,7 @@ export function buildMetricBalancesCollection(): CollectionConfig {
         defaultValue: 0,
         index: true,
         admin: {
-          description: 'Current total (sum of metric.delta changes).',
+          description: tLabel('currentTotalSumOfMetricDeltaChanges'),
         },
       },
       {
@@ -50,7 +55,7 @@ export function buildMetricBalancesCollection(): CollectionConfig {
         index: true,
         admin: {
           readOnly: true,
-          description: 'Stable unique key: user:scope:metric.',
+          description: tLabel('stableUniqueKeyUserScopeMetric'),
         },
       },
     ],

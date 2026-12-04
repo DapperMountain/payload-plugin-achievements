@@ -3,6 +3,13 @@ import { collectionOf } from '../../../collections/helpers.js';
 import { eventTypeRequiresActor, eventTypeRequiresMetric, eventTypeSubjectRelationTo, getEventTypeFlags, } from '../../../services/achievement/eventTypeRequiresActor.js';
 import { readLogSubject } from '../../../services/achievement/logSubject.js';
 import { relationId } from '../../../services/achievement/relationId.js';
+import { achievementsKey } from '../../../translations/keys.js';
+function tMsg(req, key, vars) {
+    const t = req?.i18n?.t;
+    if (typeof t === 'function')
+        return t(achievementsKey(key), vars);
+    return achievementsKey(key);
+}
 export const validateActor = async (value, { data, req }) => {
     if (!req?.payload)
         return true;
@@ -13,7 +20,7 @@ export const validateActor = async (value, { data, req }) => {
         return true;
     }
     if (!relationId(value)) {
-        return 'This log type needs an actor (who caused it).';
+        return tMsg(req, 'validationNeedsActor');
     }
     return true;
 };
@@ -28,7 +35,7 @@ export const validateMetric = async (value, { data, req }) => {
     }
     const metricId = relationId(value);
     if (!metricId) {
-        return 'This log type needs a metric.';
+        return tMsg(req, 'validationNeedsMetric');
     }
     const metric = (await req.payload.findByID({
         collection: collectionOf('metrics'),
@@ -39,7 +46,7 @@ export const validateMetric = async (value, { data, req }) => {
         select: { kind: true, name: true, slug: true },
     }));
     if (metric && (metric.kind ?? 'stored') === 'computed') {
-        return 'Computed metrics (for example Days) cannot be changed with a metric delta. Use a stored metric such as Points.';
+        return tMsg(req, 'validationComputedMetricDelta');
     }
     return true;
 };
@@ -53,7 +60,7 @@ export const validateChange = async (value, { data, req }) => {
         return true;
     }
     if (typeof value !== 'number' || Number.isNaN(value)) {
-        return 'This log type needs a change amount.';
+        return tMsg(req, 'validationNeedsChange');
     }
     return true;
 };
@@ -76,10 +83,10 @@ export const validateSubject = async (value, { data, req }) => {
         return true;
     }
     if (!subject) {
-        return 'This log type needs a subject (the host document it is about).';
+        return tMsg(req, 'validationNeedsSubject');
     }
     if (!allowlist.includes(subject.relationTo)) {
-        return `Subject collection "${subject.relationTo}" is not in the plugin subjects allowlist.`;
+        return tMsg(req, 'validationSubjectNotAllowlisted', { collection: subject.relationTo });
     }
     const allowed = await eventTypeSubjectRelationTo({
         payload: req.payload,
@@ -87,7 +94,7 @@ export const validateSubject = async (value, { data, req }) => {
         typeIdOrDoc: typeId,
     });
     if (allowed.length > 0 && !allowed.includes(subject.relationTo)) {
-        return `This log type only allows subjects from: ${allowed.join(', ')}.`;
+        return tMsg(req, 'validationSubjectNotAllowed', { collections: allowed.join(', ') });
     }
     return true;
 };

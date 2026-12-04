@@ -1,5 +1,6 @@
 import type { Option } from 'payload'
 
+import { tLabel } from '../adminLabel.js'
 import type { AchievementAction } from '../types.js'
 import { getAchievementOptions } from '../options-store.js'
 
@@ -23,7 +24,7 @@ export function getHostAction(type: string): AchievementAction | null {
 
 export function actionSelectOptions(): Option[] {
   return [
-    { label: 'Grant achievement', value: BUILTIN_GRANT_ACTION },
+    { label: tLabel('grantAchievement'), value: BUILTIN_GRANT_ACTION },
     ...getHostActions().map((action) => ({
       label: action.label ?? action.type,
       value: action.type,

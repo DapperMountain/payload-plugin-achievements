@@ -28,6 +28,7 @@ One published version cannot peer both Payload majors (Admin field types and col
 - Payload `^4.0.0-beta.1` / `^4.0.0`
 - `@payloadcms/ui` (same train as Payload)
 - `@payloadcms/richtext-lexical` (same train as Payload)
+- `@payloadcms/translations` (same train as Payload)
 - `lucide-react` `^0.543`
 - React `^19`
 
@@ -308,7 +309,7 @@ Tier `icon` is a Lucide picker (stores `sparkles`, `shield`, …). Peer-depend o
 
 `GET /api/achievements/me` and progress helpers return Lexical `description` as stored. Convert in your UI (`convertLexicalToHTML`, `convertLexicalToPlaintext`, or the plugin’s `descriptionToPlaintext` / `plainTextToLexical`).
 
-Admin chrome ships in English. Member-facing copy lives in your i18n bundle. Seed extra locales after the English system catalog exists.
+Admin chrome (collection labels, field labels and descriptions, select options, validation messages, and the plugin’s Admin components) uses Payload’s plugin i18n pattern: a `plugin-achievements` translation table merged into `config.i18n.translations` (same approach as Form Builder / PLUGIN-DEVELOPMENT). Labels resolve with `t('plugin-achievements:…')` via `tLabel` / `useTranslation().t`. Built-in strings ship for **en** and **es**; hosts can override any key by merging into `i18n.translations`, and other Admin languages fall back to the key/English until you add a table. Export helpers: `tLabel`, `achievementsTranslations`, `achievementsKey`. Member-facing catalog copy (`name` / `description`) is CMS **localization**, not this UI dictionary. Seed extra locales after the English system catalog exists.
 
 ## Configuration
 
@@ -323,7 +324,7 @@ achievementPlugin({
   slugPrefix?: string // deprecated; use collections.prefix
   collections?: {
     prefix?: string
-    adminGroup?: string | false
+    adminGroup?: string | false | Record<string, string> | (({ t }) => string)
     slugs?: Partial<Record<AchievementCollectionKey, string>>
     overrides?: Partial<Record<AchievementCollectionKey, AchievementCollectionOverride>>
   }
@@ -357,7 +358,7 @@ achievementPlugin({
 | Option | Default | Notes |
 | --- | --- | --- |
 | `prefix` | `'achievement'` | Default slugs, REST paths, and table names. |
-| `adminGroup` | `'Achievements'` | Sidebar group. `false` leaves collections ungrouped. |
+| `adminGroup` | `t('plugin-achievements:adminGroup')` | Sidebar group (en: Achievements / es: Logros). Accepts a string, locale map, or label function. `false` leaves collections ungrouped. |
 | `slugs` | derived | Absolute slug per key (ignores `prefix` for that key). |
 | `overrides` | unset | `access`, `admin`, `hooks`, `labels`, `fields`. Access keys replace; hook arrays append after plugin hooks; `admin` / `labels` merge shallowly; `fields` replaces the list (use `({ defaultFields }) => …` to wrap). |
 

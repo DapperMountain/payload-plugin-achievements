@@ -3,6 +3,8 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui';
 import { icons } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { achievementsKey } from '../translations/keys.js';
+import { usePluginT } from './usePluginT.js';
 function toKebabCase(pascal) {
     return pascal
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -31,6 +33,7 @@ const CELL = 36;
 export function LucideIconField(props) {
     const { field, path: pathFromProps, readOnly } = props;
     const path = pathFromProps ?? field?.name ?? 'icon';
+    const t = usePluginT();
     const { errorMessage, setValue, showError, value } = useField({
         path,
     });
@@ -84,7 +87,7 @@ export function LucideIconField(props) {
         setValue(null);
         setQuery('');
     }, [setValue]);
-    return (_jsxs("div", { className: "field-type", ref: rootRef, children: [_jsx(FieldLabel, { label: field?.label ?? 'Icon', path: path, required: Boolean(field?.required) }), _jsxs("div", { style: { alignItems: 'center', display: 'flex', gap: '0.5rem', position: 'relative' }, children: [_jsxs("button", { "aria-expanded": open, "aria-haspopup": "dialog", disabled: Boolean(readOnly), onClick: () => setOpen((prev) => !prev), style: {
+    return (_jsxs("div", { className: "field-type", ref: rootRef, children: [_jsx(FieldLabel, { label: field?.label ?? t(achievementsKey('icon')), path: path, required: Boolean(field?.required) }), _jsxs("div", { style: { alignItems: 'center', display: 'flex', gap: '0.5rem', position: 'relative' }, children: [_jsxs("button", { "aria-expanded": open, "aria-haspopup": "dialog", disabled: Boolean(readOnly), onClick: () => setOpen((prev) => !prev), style: {
                             alignItems: 'center',
                             background: 'var(--theme-input-bg)',
                             border: '1px solid var(--theme-elevation-150)',
@@ -102,7 +105,7 @@ export function LucideIconField(props) {
                                     height: 22,
                                     justifyContent: 'center',
                                     width: 22,
-                                }, children: SelectedIcon ? (_jsx(SelectedIcon, { size: 18 })) : (_jsx("span", { style: { color: 'var(--theme-elevation-400)', fontSize: 12 }, children: "\u2014" })) }), _jsx("span", { style: { fontSize: 13, opacity: selected ? 1 : 0.55 }, children: selected ?? 'Choose icon…' })] }), selected && !readOnly ? (_jsx("button", { onClick: clear, style: {
+                                }, children: SelectedIcon ? (_jsx(SelectedIcon, { size: 18 })) : (_jsx("span", { style: { color: 'var(--theme-elevation-400)', fontSize: 12 }, children: "\u2014" })) }), _jsx("span", { style: { fontSize: 13, opacity: selected ? 1 : 0.55 }, children: selected ?? t(achievementsKey('chooseIcon')) })] }), selected && !readOnly ? (_jsx("button", { onClick: clear, style: {
                             background: 'transparent',
                             border: '1px solid var(--theme-elevation-150)',
                             borderRadius: 'var(--style-radius-s, 4px)',
@@ -111,7 +114,7 @@ export function LucideIconField(props) {
                             fontSize: 12,
                             height: 40,
                             padding: '0 0.65rem',
-                        }, type: "button", children: "Clear" })) : null, open && !readOnly ? (_jsxs("div", { role: "dialog", style: {
+                        }, type: "button", children: t(achievementsKey('clear')) })) : null, open && !readOnly ? (_jsxs("div", { role: "dialog", style: {
                             background: 'var(--theme-elevation-0)',
                             border: '1px solid var(--theme-elevation-150)',
                             borderRadius: 'var(--style-radius-m, 6px)',
@@ -125,7 +128,7 @@ export function LucideIconField(props) {
                             top: 'calc(100% + 6px)',
                             width: 360,
                             zIndex: 40,
-                        }, children: [_jsx("input", { "aria-label": "Search Lucide icons", onChange: (event) => setQuery(event.target.value), placeholder: "Search icons\u2026", ref: searchRef, style: {
+                        }, children: [_jsx("input", { "aria-label": t(achievementsKey('searchLucideIcons')), onChange: (event) => setQuery(event.target.value), placeholder: t(achievementsKey('searchIcons')), ref: searchRef, style: {
                                     background: 'var(--theme-input-bg)',
                                     border: '1px solid var(--theme-elevation-150)',
                                     borderRadius: 'var(--style-radius-s, 4px)',
@@ -164,8 +167,8 @@ export function LucideIconField(props) {
                                     fontSize: 11,
                                     marginTop: 6,
                                 }, children: totalMatches === 0
-                                    ? 'No icons match.'
+                                    ? t(achievementsKey('noIconsMatch'))
                                     : totalMatches > MAX_VISIBLE
-                                        ? `Showing ${MAX_VISIBLE} of ${totalMatches} — refine search`
-                                        : `${totalMatches} icon${totalMatches === 1 ? '' : 's'}` })] })) : null] }), _jsx(FieldDescription, { description: field?.admin?.description, path: path }), _jsx(FieldError, { message: errorMessage, path: path, showError: showError })] }));
+                                        ? t(achievementsKey('showingIcons'), { shown: MAX_VISIBLE, total: totalMatches })
+                                        : t(achievementsKey('iconCount'), { count: totalMatches }) })] })) : null] }), _jsx(FieldDescription, { description: field?.admin?.description, path: path }), _jsx(FieldError, { message: errorMessage, path: path, showError: showError })] }));
 }

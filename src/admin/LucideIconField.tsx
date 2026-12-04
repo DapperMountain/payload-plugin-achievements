@@ -5,6 +5,9 @@ import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/
 import { icons } from 'lucide-react'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { achievementsKey } from '../translations/keys.js'
+import { usePluginT } from './usePluginT.js'
+
 function toKebabCase(pascal: string): string {
   return pascal
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -42,6 +45,7 @@ const CELL = 36
 export function LucideIconField(props: TextFieldClientProps) {
   const { field, path: pathFromProps, readOnly } = props
   const path = pathFromProps ?? field?.name ?? 'icon'
+  const t = usePluginT()
 
   const { errorMessage, setValue, showError, value } = useField<string | null | undefined>({
     path,
@@ -106,7 +110,7 @@ export function LucideIconField(props: TextFieldClientProps) {
 
   return (
     <div className="field-type" ref={rootRef}>
-      <FieldLabel label={field?.label ?? 'Icon'} path={path} required={Boolean(field?.required)} />
+      <FieldLabel label={field?.label ?? t(achievementsKey('icon'))} path={path} required={Boolean(field?.required)} />
 
       <div style={{ alignItems: 'center', display: 'flex', gap: '0.5rem', position: 'relative' }}>
         <button
@@ -146,7 +150,7 @@ export function LucideIconField(props: TextFieldClientProps) {
             )}
           </span>
           <span style={{ fontSize: 13, opacity: selected ? 1 : 0.55 }}>
-            {selected ?? 'Choose icon…'}
+            {selected ?? t(achievementsKey('chooseIcon'))}
           </span>
         </button>
 
@@ -165,7 +169,7 @@ export function LucideIconField(props: TextFieldClientProps) {
             }}
             type="button"
           >
-            Clear
+            {t(achievementsKey('clear'))}
           </button>
         ) : null}
 
@@ -189,9 +193,9 @@ export function LucideIconField(props: TextFieldClientProps) {
             }}
           >
             <input
-              aria-label="Search Lucide icons"
+              aria-label={t(achievementsKey('searchLucideIcons'))}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search icons…"
+              placeholder={t(achievementsKey('searchIcons'))}
               ref={searchRef}
               style={{
                 background: 'var(--theme-input-bg)',
@@ -256,10 +260,10 @@ export function LucideIconField(props: TextFieldClientProps) {
               }}
             >
               {totalMatches === 0
-                ? 'No icons match.'
+                ? t(achievementsKey('noIconsMatch'))
                 : totalMatches > MAX_VISIBLE
-                  ? `Showing ${MAX_VISIBLE} of ${totalMatches} — refine search`
-                  : `${totalMatches} icon${totalMatches === 1 ? '' : 's'}`}
+                  ? t(achievementsKey('showingIcons'), { shown: MAX_VISIBLE, total: totalMatches })
+                  : t(achievementsKey('iconCount'), { count: totalMatches })}
             </div>
           </div>
         ) : null}

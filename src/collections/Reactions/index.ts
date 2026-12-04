@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import { actionSelectOptions, BUILTIN_GRANT_ACTION, getHostActions } from '../../extensions/actions.js'
 import { catalogFilterOptions } from '../fields/catalogFilter.js'
 import { whenSiblingEquals } from '../fields/whenSibling.js'
@@ -21,15 +22,14 @@ export function buildReactionsCollection(): CollectionConfig {
   return {
     slug: slugOf('reactions'),
     labels: {
-      singular: 'Achievement Reaction',
-      plural: 'Achievement Reactions',
+      singular: tLabel('achievementReaction'),
+      plural: tLabel('achievementReactions'),
     },
     access: { ...access },
     admin: collectionAdmin({
       useAsTitle: 'name',
       defaultColumns: columnsWithOptionalScope(['name', 'trigger', 'action', 'enabled', 'scope']),
-      description:
-        'When an event is logged or an achievement is granted/revoked, run a set-based action. Re-running is safe — there is no run-history table.',
+      description: tEntityDescription('whenAnEventIsLoggedOrAnAchievement'),
     }),
     fields: [
       ...optionalFields(scopeField()),
@@ -38,26 +38,31 @@ export function buildReactionsCollection(): CollectionConfig {
         type: 'text',
         required: true,
         index: true,
-        admin: { description: 'Admin label for this reaction.' },
+        admin: {
+          description: tLabel('adminLabelForThisReaction'),
+        },
       },
       {
         name: 'enabled',
         type: 'checkbox',
         defaultValue: true,
-        admin: { description: 'Turn off to keep the row without running it.' },
+        label: tLabel('enabled'),
+        admin: {
+          description: tLabel('turnOffToKeepTheRowWithoutRunning'),
+        },
       },
       {
         name: 'trigger',
         type: 'select',
         required: true,
+        label: tLabel('trigger'),
         options: [
-          { label: 'Event logged', value: 'event' },
-          { label: 'Achievement granted', value: 'achievement.granted' },
-          { label: 'Achievement revoked', value: 'achievement.revoked' },
+          { label: tLabel('eventLogged'), value: 'event' },
+          { label: tLabel('achievementGranted'), value: 'achievement.granted' },
+          { label: tLabel('achievementRevoked'), value: 'achievement.revoked' },
         ],
         admin: {
-          description:
-            'Grant/revoke triggers fire from the grant row. Use “Event logged” for host event types (not achievement.granted / achievement.revoked — those already cascade from grants).',
+          description: tLabel('grantRevokeTriggersFireFromTheGrantRow'),
         },
       },
       {
@@ -65,9 +70,10 @@ export function buildReactionsCollection(): CollectionConfig {
         type: 'relationship',
         relationTo: collectionOf('eventTypes'),
         filterOptions: catalogFilterOptions,
+        label: tLabel('eventType'),
         admin: {
           condition: (_, sibling) => sibling?.trigger === 'event',
-          description: 'Which log type starts this reaction.',
+          description: tLabel('whichLogTypeStartsThisReaction'),
         },
       },
       {
@@ -75,18 +81,22 @@ export function buildReactionsCollection(): CollectionConfig {
         type: 'relationship',
         relationTo: collectionOf('achievements'),
         filterOptions: catalogFilterOptions,
+        label: tLabel('achievement'),
         admin: {
           condition: (_, sibling) =>
             sibling?.trigger === 'achievement.granted' || sibling?.trigger === 'achievement.revoked',
-          description: 'Which achievement grant/revoke starts this reaction.',
+          description: tLabel('whichAchievementGrantRevokeStartsThisReaction'),
         },
       },
       {
         name: 'action',
         type: 'select',
         required: true,
+        label: tLabel('action'),
         options: actionSelectOptions(),
-        admin: { description: 'Set-based command to run. Hosts register extra actions in plugin options.' },
+        admin: {
+          description: tLabel('setBasedCommandToRunHostsRegisterExtra'),
+        },
       },
       {
         name: 'targetAchievement',
@@ -95,7 +105,7 @@ export function buildReactionsCollection(): CollectionConfig {
         filterOptions: catalogFilterOptions,
         admin: {
           condition: (_, sibling) => sibling?.action === BUILTIN_GRANT_ACTION,
-          description: 'Achievement to grant (no-ops if they already have it).',
+          description: tLabel('achievementToGrantNoOpsIfTheyAlready'),
         },
       },
       ...hostActionParamFields(),
