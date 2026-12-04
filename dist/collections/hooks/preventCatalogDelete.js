@@ -1,6 +1,6 @@
-import { APIError } from 'payload';
 import { collectionOf } from '../helpers.js';
 import { relationId } from '../../services/achievement/relationId.js';
+import { throwApiError } from '../../translations/reqT.js';
 import { eachRuleLeaf } from './eachRuleLeaf.js';
 async function countMatchingLeaves(args) {
     let count = 0;
@@ -47,7 +47,7 @@ export function preventCatalogDelete(args) {
             req,
         }));
         if (doc?.system) {
-            throw new APIError('System catalog entries cannot be deleted.', 400);
+            throwApiError(req, 'errorSystemCatalogCannotDelete', 400);
         }
         const parts = [];
         if (kind === 'eventType') {
@@ -91,7 +91,10 @@ export function preventCatalogDelete(args) {
                 parts.push(`${rules} rule(s)`);
         }
         if (parts.length > 0) {
-            throw new APIError(`Cannot delete "${doc?.name ?? id}": in use by ${parts.join(', ')}.`, 400);
+            throwApiError(req, 'errorCannotDeleteInUse', 400, {
+                name: doc?.name ?? id,
+                reasons: parts.join(', '),
+            });
         }
     };
 }

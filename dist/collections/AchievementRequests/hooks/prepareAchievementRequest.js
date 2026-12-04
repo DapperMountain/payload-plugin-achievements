@@ -4,6 +4,7 @@ import { CTX_SYSTEM_REQUEST } from '../../../services/achievement/contextFlags.j
 import { evaluateRules, ruleGroupHasProgressRequirements } from '../../../services/achievement/evaluateRules.js';
 import { grantAchievement } from '../../../services/achievement/submitAchievementRequest.js';
 import { relationId } from '../../../services/achievement/relationId.js';
+import { throwApiError } from '../../../translations/reqT.js';
 function scopeIdOf(data) {
     const scope = data?.scope;
     if (!scope)
@@ -13,7 +14,7 @@ function scopeIdOf(data) {
 async function resolveAchievement(args) {
     const achievementId = relationId(args.data.achievement);
     if (!achievementId) {
-        throw new APIError('achievement required', 400);
+        throwApiError(args.req, 'errorAchievementRequired', 400);
     }
     const doc = (await args.req.payload.findByID({
         collection: collectionOf('achievements'),
@@ -23,7 +24,7 @@ async function resolveAchievement(args) {
         req: args.req,
     }));
     if (!doc)
-        throw new APIError(`Unknown achievement: ${achievementId}`, 400);
+        throwApiError(args.req, 'errorUnknownAchievement', 400, { id: achievementId });
     return doc;
 }
 /**
@@ -45,12 +46,12 @@ export const prepareAchievementRequest = async ({ data, operation, req, original
         else {
             const bound = relationId(data.user);
             if (!bound)
-                throw new APIError('user required', 400);
+                throwApiError(req, 'errorUserRequired', 400);
             data.user = bound;
         }
         const userId = relationId(data.user);
         if (!userId)
-            throw new APIError('user required', 400);
+            throwApiError(req, 'errorUserRequired', 400);
         const scopeId = scopeIdOf(data);
         const achievement = await resolveAchievement({
             req,
@@ -58,7 +59,7 @@ export const prepareAchievementRequest = async ({ data, operation, req, original
         });
         data.achievement = achievement.id;
         if (!system && ruleGroupHasProgressRequirements(achievement.completionRules)) {
-            throw new APIError('This achievement is granted automatically when its completion rules pass.', 400);
+            throwApiError(req, 'errorGrantedAutomatically', 400);
         }
         if (!system) {
             const eligible = await evaluateRules({
@@ -69,7 +70,7 @@ export const prepareAchievementRequest = async ({ data, operation, req, original
                 scopeId,
             });
             if (!eligible) {
-                throw new APIError('Eligibility rules not met for this achievement.', 400);
+                throwApiError(req, 'errorEligibilityRulesNotMet', 400);
             }
         }
         if (system) {
@@ -104,7 +105,7 @@ export const grantOnApprovedRequest = async ({ doc, operation, previousDoc, req,
     const achievementId = relationId(doc.achievement);
     const userId = relationId(doc.user);
     if (!achievementId || !userId) {
-        throw new APIError('Approved request missing achievement or user', 400);
+        throwApiError(req, 'errorApprovedRequestIncomplete', 400);
     }
     const scopeId = scopeIdOf(doc);
     const note = doc.note;

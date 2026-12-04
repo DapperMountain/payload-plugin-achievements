@@ -5,6 +5,7 @@ import { evaluateRules } from '../../../services/achievement/evaluateRules.js';
 import { catalogRef } from '../../../services/achievement/logData.js';
 import { recordLog, syncTierChangedLog } from '../../../services/achievement/recordEvent.js';
 import { relationId } from '../../../services/achievement/relationId.js';
+import { throwApiError } from '../../../translations/reqT.js';
 function scopeIdOf(data) {
     return relationId(data?.scope);
 }
@@ -31,15 +32,15 @@ export const prepareTierRequest = async ({ data, operation, req, originalDoc, })
         else {
             const bound = relationId(data.user);
             if (!bound)
-                throw new APIError('user required', 400);
+                throwApiError(req, 'errorUserRequired', 400);
             data.user = bound;
         }
         const userId = relationId(data.user);
         if (!userId)
-            throw new APIError('user required', 400);
+            throwApiError(req, 'errorUserRequired', 400);
         const tierId = relationId(data.tier);
         if (!tierId)
-            throw new APIError('tier required', 400);
+            throwApiError(req, 'errorTierRequired', 400);
         const tier = (await req.payload.findByID({
             collection: collectionOf('tiers'),
             id: tierId,
@@ -48,9 +49,9 @@ export const prepareTierRequest = async ({ data, operation, req, originalDoc, })
             req,
         }));
         if (!tier)
-            throw new APIError(`Unknown tier: ${tierId}`, 400);
+            throwApiError(req, 'errorUnknownTier', 400, { id: tierId });
         if (tier.requiresReview !== true) {
-            throw new APIError('This tier does not require review.', 400);
+            throwApiError(req, 'errorTierDoesNotRequireReview', 400);
         }
         data.tier = tierId;
         if (!system) {
@@ -63,7 +64,7 @@ export const prepareTierRequest = async ({ data, operation, req, originalDoc, })
                 scopeId,
             });
             if (!unlocked) {
-                throw new APIError('Unlock rules not met for this tier.', 400);
+                throwApiError(req, 'errorUnlockRulesNotMet', 400);
             }
             // Members cannot self-approve; only reviewers / system may set approved|rejected.
             data.status = 'pending';
@@ -100,7 +101,7 @@ export const prepareTierRequest = async ({ data, operation, req, originalDoc, })
                     scopeId,
                 });
                 if (!unlocked) {
-                    throw new APIError('Unlock rules not met for this tier.', 400);
+                    throwApiError(req, 'errorUnlockRulesNotMet', 400);
                 }
             }
         }
