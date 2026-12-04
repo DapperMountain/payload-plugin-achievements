@@ -1,3 +1,4 @@
+import { tLabel } from '../../adminLabel.js';
 import { getAchievementOptions } from '../../options-store.js';
 /** Relationship to the users collection. */
 export function userField() {
@@ -8,5 +9,6 @@ export function userField() {
         relationTo: users,
         required: true,
         index: true,
+        label: tLabel('user'),
     };
 }

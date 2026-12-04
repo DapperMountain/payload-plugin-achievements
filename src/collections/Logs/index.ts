@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import { catalogFilterOptions, metricLogFilterOptions } from '../fields/catalogFilter.js'
 import { collectionAdmin, collectionOf, optionalFields, slugOf } from '../helpers.js'
 import { getAchievementOptions } from '../../options-store.js'
@@ -23,8 +24,9 @@ function subjectLogField(eventTypesSlug: string): Field | null {
     relationTo: collections,
     index: true,
     validate: validateSubject,
+    label: tLabel('subject'),
     admin: {
-      description: 'Host document this entry is about (post, comment, …).',
+      description: tLabel('hostDocumentThisEntryIsAboutPostComment'),
       components: {
         Field: {
           path: '@dappermountain/payload-plugin-achievements/client#SubjectField',
@@ -44,8 +46,8 @@ export function buildLogsCollection(): CollectionConfig {
   return {
     slug: slugOf('logs'),
     labels: {
-      singular: 'Achievement Log',
-      plural: 'Achievement Logs',
+      singular: tLabel('achievementLog'),
+      plural: tLabel('achievementLogs'),
     },
     access: { ...access },
     hooks,
@@ -60,8 +62,7 @@ export function buildLogsCollection(): CollectionConfig {
         'change',
         'createdAt',
       ],
-      description:
-        'Member activity history — grants, revokes, score changes, tier moves, and host custom events. Creating or deleting a host (or metric) log re-evaluates composed achievements and derived tiers.',
+      description: tEntityDescription('memberActivityHistoryGrantsRevokesScoreChangesTier'),
     }),
     fields: [
       ...optionalFields(scopeField()),
@@ -76,7 +77,11 @@ export function buildLogsCollection(): CollectionConfig {
             required: true,
             index: true,
             filterOptions: catalogFilterOptions,
-            admin: { width: '50%', description: 'What kind of thing happened.' },
+            label: tLabel('eventType'),
+            admin: {
+              width: '50%',
+              description: tLabel('whatKindOfThingHappened'),
+            },
           },
           {
             name: 'actor',
@@ -84,9 +89,10 @@ export function buildLogsCollection(): CollectionConfig {
             relationTo: users,
             index: true,
             validate: validateActor,
+            label: tLabel('actor'),
             admin: {
               width: '50%',
-              description: 'Who caused it.',
+              description: tLabel('whoCausedIt'),
               components: {
                 Field: {
                   path: '@dappermountain/payload-plugin-achievements/client#ActorField',
@@ -101,9 +107,10 @@ export function buildLogsCollection(): CollectionConfig {
             relationTo: collectionOf('metrics'),
             filterOptions: metricLogFilterOptions,
             validate: validateMetric,
+            label: tLabel('metric'),
             admin: {
               width: '50%',
-              description: 'Which stored score moved (computed metrics like Days cannot be chosen here).',
+              description: tLabel('whichStoredScoreMovedComputedMetricsLikeDays'),
               components: {
                 Field: {
                   path: '@dappermountain/payload-plugin-achievements/client#MetricField',
@@ -116,9 +123,10 @@ export function buildLogsCollection(): CollectionConfig {
             name: 'change',
             type: 'number',
             validate: validateChange,
+            label: tLabel('change'),
             admin: {
               width: '50%',
-              description: 'How much it changed (for example 10 or −3).',
+              description: tLabel('howMuchItChangedForExample10Or'),
               components: {
                 Field: {
                   path: '@dappermountain/payload-plugin-achievements/client#MetricChangeField',
@@ -135,8 +143,7 @@ export function buildLogsCollection(): CollectionConfig {
         type: 'array',
         admin: {
           readOnly: true,
-          description:
-            'Derived ladder rank of the actor when this entry was written. Filled only when the event type snapshots actor tiers.',
+          description: tLabel('derivedLadderRankOfTheActorWhenThis'),
         },
         fields: [
           ...optionalFields(scopeField()),
@@ -145,35 +152,43 @@ export function buildLogsCollection(): CollectionConfig {
             type: 'relationship',
             relationTo: collectionOf('tiers'),
             required: true,
-            admin: { description: 'Which ladder step they held.' },
+            label: tLabel('tier'),
+            admin: {
+              description: tLabel('whichLadderStepTheyHeld'),
+            },
           },
           {
             name: 'rank',
             type: 'number',
             required: true,
-            admin: { description: 'Ladder rank at write time (higher is further along).' },
+            label: tLabel('rank'),
+            admin: {
+              description: tLabel('ladderRankAtWriteTimeHigherIsFurther'),
+            },
           },
         ],
       },
       {
         type: 'collapsible',
-        label: 'Details',
+        label: tLabel('details'),
         admin: {
           initCollapsed: true,
-          description: 'Extra detail if you need it.',
+          description: tLabel('extraDetailIfYouNeedIt'),
         },
         fields: [
           {
             name: 'reason',
             type: 'text',
-            admin: { description: 'A short note about why this was recorded.' },
+            admin: {
+              description: tLabel('aShortNoteAboutWhyThisWasRecorded'),
+            },
           },
           {
             name: 'data',
             type: 'json',
+            label: tLabel('data'),
             admin: {
-              description:
-                'Engine transition envelope: `{ from, to }` each `{ id, slug? }` or null (tier.changed, achievement.granted/revoked). Prefer `subject` for host document links.',
+              description: tLabel('engineTransitionEnvelopeFromToEachIdSlug'),
             },
           },
         ],

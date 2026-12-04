@@ -1,3 +1,6 @@
+import type { LabelFunction } from 'payload'
+
+import { tLabel } from '../adminLabel.js'
 import type { AchievementCollectionKey, AchievementPluginOptions } from '../types.js'
 
 /**
@@ -25,7 +28,8 @@ export const DEFAULT_COLLECTION_BASE_SLUGS: Record<AchievementCollectionKey, str
   reactions: 'reactions',
 }
 
-export const DEFAULT_ADMIN_GROUP = 'Achievements'
+/** Default sidebar group — resolved via `t('plugin-achievements:adminGroup')`. */
+export const DEFAULT_ADMIN_GROUP: LabelFunction = tLabel('adminGroup')
 
 /**
  * Resolve final collection slugs from plugin options.
@@ -54,10 +58,15 @@ export function resolveCollectionSlugs(
   return slugs
 }
 
-export function resolveAdminGroup(options: AchievementPluginOptions = {}): string | false {
+export type ResolvedAdminGroup =
+  | string
+  | false
+  | Record<string, string>
+  | LabelFunction
+
+export function resolveAdminGroup(options: AchievementPluginOptions = {}): ResolvedAdminGroup {
   if (options.collections?.adminGroup === false) return false
-  if (typeof options.collections?.adminGroup === 'string') {
-    return options.collections.adminGroup
-  }
-  return DEFAULT_ADMIN_GROUP
+  const group = options.collections?.adminGroup
+  if (group == null) return DEFAULT_ADMIN_GROUP
+  return group as ResolvedAdminGroup
 }

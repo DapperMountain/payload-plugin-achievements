@@ -3,6 +3,9 @@
 import { Button, toast, useConfig } from '@payloadcms/ui'
 import React, { useCallback, useState } from 'react'
 
+import { achievementsKey } from '../translations/keys.js'
+import { usePluginT } from './usePluginT.js'
+
 type ReconcileProgressionButtonProps = {
   /** Absolute API path including `/api` prefix, e.g. `/api/achievements/reconcile`. */
   reconcilePath: string
@@ -14,6 +17,7 @@ type ReconcileProgressionButtonProps = {
 export function ReconcileProgressionButton(props: ReconcileProgressionButtonProps) {
   const { reconcilePath } = props
   const { config } = useConfig()
+  const t = usePluginT()
   const [busy, setBusy] = useState(false)
 
   const onClick = useCallback(async () => {
@@ -41,25 +45,31 @@ export function ReconcileProgressionButton(props: ReconcileProgressionButtonProp
         | null
 
       if (!res.ok) {
-        const message = json?.errors?.[0]?.message ?? `Request failed (${res.status})`
+        const message = json?.errors?.[0]?.message ?? t(achievementsKey('requestFailedStatus'), { status: res.status })
         toast.error(message)
         return
       }
 
       toast.success(
-        `Repair complete — users ${json?.usersScanned ?? 0}, grants ${json?.compositesGranted ?? 0}, logs ${json?.grantedLogsBackfilled ?? 0}, requests ${json?.achievementRequestsEnsured ?? 0}, tier requests ${json?.tierRequestsEnsured ?? 0}`,
+        t(achievementsKey('repairComplete'), {
+          users: json?.usersScanned ?? 0,
+          grants: json?.compositesGranted ?? 0,
+          logs: json?.grantedLogsBackfilled ?? 0,
+          requests: json?.achievementRequestsEnsured ?? 0,
+          tierRequests: json?.tierRequestsEnsured ?? 0,
+        }),
       )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Repair failed')
+      toast.error(error instanceof Error ? error.message : t(achievementsKey('repairFailed')))
     } finally {
       setBusy(false)
     }
-  }, [busy, config.serverURL, reconcilePath])
+  }, [busy, config.serverURL, reconcilePath, t])
 
   return (
     <div style={{ marginBottom: '1rem' }}>
       <Button buttonStyle="secondary" disabled={busy} onClick={() => void onClick()}>
-        {busy ? 'Repairing…' : 'Repair progression'}
+        {t(achievementsKey(busy ? 'repairing' : 'repairProgression'))}
       </Button>
     </div>
   )

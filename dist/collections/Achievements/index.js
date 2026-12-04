@@ -1,3 +1,4 @@
+import { tEntityDescription, tLabel } from '../../adminLabel.js';
 import { buildRuleTreeFields, localizedDescriptionField, localizedNameField, scopeField } from '../fields/index.js';
 import { collectionAdmin, columnsWithOptionalScope, optionalFields, slugOf } from '../helpers.js';
 import { access } from './access/index.js';
@@ -6,15 +7,15 @@ export function buildAchievementsCollection() {
     return {
         slug: slugOf('achievements'),
         labels: {
-            singular: 'Achievement Definition',
-            plural: 'Achievement Definitions',
+            singular: tLabel('achievementDefinition'),
+            plural: tLabel('achievementDefinitions'),
         },
         access: { ...access },
         hooks,
         admin: collectionAdmin({
             useAsTitle: 'name',
             defaultColumns: columnsWithOptionalScope(['name', 'slug', 'lifecycle', 'requiresReview', 'scope']),
-            description: 'What someone can earn. Set who’s eligible and whether a person on your team needs to approve it.',
+            description: tEntityDescription('whatSomeoneCanEarnSetWhoSEligible'),
         }),
         fields: [
             ...optionalFields(scopeField()),
@@ -28,6 +29,7 @@ export function buildAchievementsCollection() {
                         required: true,
                         unique: true,
                         index: true,
+                        label: tLabel('slug'),
                         admin: { width: '50%' },
                     },
                 ],
@@ -36,8 +38,9 @@ export function buildAchievementsCollection() {
             {
                 name: 'metadata',
                 type: 'json',
+                label: tLabel('metadata'),
                 admin: {
-                    description: 'Optional host/product payload (structure only). Shape is owned by the host — validate with Zod or similar at read/seed time. Do not store localized copy here; use name, description, and host i18n.',
+                    description: tLabel('optionalHostProductPayloadStructureOnlyShapeIs'),
                 },
             },
             {
@@ -45,38 +48,39 @@ export function buildAchievementsCollection() {
                 type: 'select',
                 required: true,
                 defaultValue: 'once',
+                label: tLabel('lifecycle'),
                 options: [
-                    { label: 'Once', value: 'once' },
-                    { label: 'Ongoing', value: 'ongoing' },
+                    { label: tLabel('once'), value: 'once' },
+                    { label: tLabel('ongoing'), value: 'ongoing' },
                 ],
                 admin: {
-                    description: 'Once: binary grant (create/delete). Ongoing: one grant row whose status can be active, expired, or superseded.',
+                    description: tLabel('onceBinaryGrantCreateDeleteOngoingOneGrant'),
                 },
             },
             {
                 name: 'requiresReview',
                 type: 'checkbox',
                 defaultValue: true,
-                label: 'Requires review',
+                label: tLabel('requiresReview'),
                 admin: {
-                    description: 'When turned off, any pending requests for this achievement are approved automatically (one user at a time via existing grant hooks).',
+                    description: tLabel('whenTurnedOffAnyPendingRequestsForThis'),
                 },
             },
             {
                 name: 'eligibilityRules',
                 type: 'group',
-                label: 'Eligibility rules',
+                label: tLabel('eligibilityRules'),
                 admin: {
-                    description: 'Who may request this achievement. Composed parents that auto-grant should leave this empty.',
+                    description: tLabel('whoMayRequestThisAchievementComposedParentsThat'),
                 },
                 fields: buildRuleTreeFields({ site: 'eligibility' }),
             },
             {
                 name: 'completionRules',
                 type: 'group',
-                label: 'Completion rules',
+                label: tLabel('completionRules'),
                 admin: {
-                    description: 'What this achievement is made of. When every rule passes, it is granted automatically (do not require review on composed parents). Nested achievements appear in this order in your app UI.',
+                    description: tLabel('whatThisAchievementIsMadeOfWhenEvery'),
                 },
                 fields: buildRuleTreeFields({ site: 'completion' }),
             },

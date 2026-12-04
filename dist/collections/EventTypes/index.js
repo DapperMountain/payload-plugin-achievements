@@ -1,3 +1,4 @@
+import { tEntityDescription, tLabel } from '../../adminLabel.js';
 import { getAchievementOptions } from '../../options-store.js';
 import { collectionAdmin, collectionOf, columnsWithOptionalScope, optionalFields, slugOf } from '../helpers.js';
 import { localizedNameField, scopeField } from '../fields/index.js';
@@ -12,9 +13,9 @@ function subjectCatalogFields() {
             name: 'requiresSubject',
             type: 'checkbox',
             defaultValue: false,
-            label: 'Requires a subject',
+            label: tLabel('requiresASubject'),
             admin: {
-                description: 'Turn this on when the log points at a host document (for example a post or comment). We’ll ask for that document when it’s logged.',
+                description: tLabel('turnThisOnWhenTheLogPointsAt'),
             },
         },
         {
@@ -24,7 +25,7 @@ function subjectCatalogFields() {
             options: collections.map((slug) => ({ label: slug, value: slug })),
             admin: {
                 condition: (_, siblingData) => Boolean(siblingData?.requiresSubject),
-                description: 'Which host collections this type may reference. Leave empty to allow any collection from the plugin subjects allowlist.',
+                description: tLabel('whichHostCollectionsThisTypeMayReferenceLeave'),
             },
         },
     ];
@@ -33,6 +34,10 @@ export function buildEventTypesCollection() {
     const subjectFields = subjectCatalogFields();
     return {
         slug: slugOf('eventTypes'),
+        labels: {
+            singular: tLabel('eventType2'),
+            plural: tLabel('eventTypes'),
+        },
         access: { ...access },
         hooks,
         admin: collectionAdmin({
@@ -47,7 +52,7 @@ export function buildEventTypesCollection() {
                 'system',
                 'scope',
             ]),
-            description: 'Names for things that can happen and show up in the achievement logs.',
+            description: tEntityDescription('namesForThingsThatCanHappenAndShow'),
         }),
         fields: [
             ...optionalFields(scopeField()),
@@ -55,34 +60,42 @@ export function buildEventTypesCollection() {
                 type: 'row',
                 fields: [
                     localizedNameField({ width: '50%' }),
-                    { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
+                    {
+                        name: 'slug',
+                        type: 'text',
+                        required: true,
+                        unique: true,
+                        index: true,
+                        label: tLabel('slug'),
+                        admin: { width: '50%' },
+                    },
                 ],
             },
             {
                 name: 'requiresActor',
                 type: 'checkbox',
                 defaultValue: false,
-                label: 'Requires an actor',
+                label: tLabel('requiresAnActor'),
                 admin: {
-                    description: 'Turn this on when someone else caused the entry (for example a peer nomination). We’ll ask for that person when it’s logged.',
+                    description: tLabel('turnThisOnWhenSomeoneElseCausedThe'),
                 },
             },
             {
                 name: 'snapshotActorTiers',
                 type: 'checkbox',
                 defaultValue: false,
-                label: 'Snapshot actor tiers',
+                label: tLabel('snapshotActorTiers'),
                 admin: {
-                    description: 'When this entry is logged, store the actor’s derived ladder rank at write time. Unscoped logs stamp every ladder; scoped logs stamp that tenant plus unscoped ranks. Event count can then require “actor was at least this tier” in the rule’s scope. Does not grant or open requests.',
+                    description: tLabel('whenThisEntryIsLoggedStoreTheActor'),
                 },
             },
             {
                 name: 'requiresMetric',
                 type: 'checkbox',
                 defaultValue: false,
-                label: 'Adjusts a metric',
+                label: tLabel('adjustsAMetric'),
                 admin: {
-                    description: 'Turn this on when the entry changes a score (like points). We’ll ask which metric and by how much.',
+                    description: tLabel('turnThisOnWhenTheEntryChangesA'),
                 },
             },
             ...subjectFields,
@@ -90,9 +103,10 @@ export function buildEventTypesCollection() {
                 name: 'system',
                 type: 'checkbox',
                 defaultValue: false,
+                label: tLabel('system'),
                 admin: {
                     readOnly: true,
-                    description: 'Built-in type. It can’t be deleted.',
+                    description: tLabel('builtInTypeItCanTBeDeleted'),
                 },
             },
             {

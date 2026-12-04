@@ -1,5 +1,6 @@
 import type { Field } from 'payload'
 
+import { tLabel } from '../../adminLabel.js'
 import { getAchievementOptions } from '../../options-store.js'
 
 /**
@@ -19,8 +20,9 @@ export function scopeField(): Field | null {
     relationTo,
     required: false,
     index: true,
+    label: tLabel('scope'),
     admin: {
-      description: 'Optional tenant or workspace this belongs to.',
+      description: tLabel('optionalTenantOrWorkspaceThisBelongsTo'),
     },
   } as Field
 }

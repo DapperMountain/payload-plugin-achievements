@@ -1,5 +1,6 @@
 import type { Field } from 'payload'
 
+import { tLabel } from '../../adminLabel.js'
 import type { ResolvedAchievementOptions } from '../../defaults.js'
 
 /**
@@ -13,7 +14,7 @@ export function usersAchievementsGroup(options: ResolvedAchievementOptions): Fie
     name: 'achievements',
     type: 'group',
     admin: {
-      description: 'Their grants and open requests.',
+      description: tLabel('theirGrantsAndOpenRequests'),
     },
     fields: [
       {

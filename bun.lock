@@ -8,6 +8,7 @@
         "@dappermountain/agent-payload": "^0.1.5",
         "@dappermountain/agent-practices": "^0.1.2",
         "@payloadcms/richtext-lexical": "4.0.0-beta.1",
+        "@payloadcms/translations": "4.0.0-beta.1",
         "@payloadcms/ui": "4.0.0-beta.1",
         "@types/bun": "1.4.0",
         "@types/react": "^19.0.0",
@@ -19,6 +20,7 @@
       },
       "peerDependencies": {
         "@payloadcms/richtext-lexical": "^4.0.0-beta.1 || ^4.0.0",
+        "@payloadcms/translations": "^4.0.0-beta.1 || ^4.0.0",
         "@payloadcms/ui": "^4.0.0-beta.1 || ^4.0.0",
         "lucide-react": "^0.543.0",
         "payload": "^4.0.0-beta.1 || ^4.0.0",

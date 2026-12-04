@@ -1,3 +1,4 @@
+import { tLabel } from '../adminLabel.js';
 import { getAchievementOptions } from '../options-store.js';
 export const BUILTIN_GRANT_ACTION = 'achievement.grant';
 /** Host actions whose `type` is not the built-in grant command. */
@@ -17,7 +18,7 @@ export function getHostAction(type) {
 }
 export function actionSelectOptions() {
     return [
-        { label: 'Grant achievement', value: BUILTIN_GRANT_ACTION },
+        { label: tLabel('grantAchievement'), value: BUILTIN_GRANT_ACTION },
         ...getHostActions().map((action) => ({
             label: action.label ?? action.type,
             value: action.type,

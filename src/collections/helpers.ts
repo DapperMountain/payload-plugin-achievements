@@ -35,6 +35,7 @@ export function collectionAdmin(
   const group = getAchievementOptions().adminGroup
   return {
     ...admin,
-    ...(group === false ? {} : { group }),
+    // Payload resolves label functions at runtime; its `group` type only lists string | Record.
+    ...(group === false ? {} : { group: group as NonNullable<CollectionConfig['admin']>['group'] }),
   }
 }

@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import { collectionAdmin, collectionOf, optionalFields, slugOf } from '../helpers.js'
 import { scopeField, userField } from '../fields/index.js'
 import { access } from './access/index.js'
@@ -9,16 +10,15 @@ export function buildTierRequestsCollection(): CollectionConfig {
   return {
     slug: slugOf('tierRequests'),
     labels: {
-      singular: 'Tier Request',
-      plural: 'Tier Requests',
+      singular: tLabel('tierRequest'),
+      plural: tLabel('tierRequests'),
     },
     access: { ...access },
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'id',
       defaultColumns: ['user', 'tier', 'status', 'createdAt'],
-      description:
-        'When a member has met a tier’s unlock rules but that tier requires review before it becomes their current tier.',
+      description: tEntityDescription('whenAMemberHasMetATierS'),
     }),
     fields: [
       ...optionalFields(scopeField()),
@@ -29,22 +29,27 @@ export function buildTierRequestsCollection(): CollectionConfig {
         relationTo: collectionOf('tiers'),
         required: true,
         index: true,
+        label: tLabel('tier'),
       } as Field,
       {
         name: 'status',
         type: 'select',
         required: true,
         defaultValue: 'pending',
+        label: tLabel('status'),
         options: [
-          { label: 'Pending', value: 'pending' },
-          { label: 'Approved', value: 'approved' },
-          { label: 'Rejected', value: 'rejected' },
+          { label: tLabel('pending'), value: 'pending' },
+          { label: tLabel('approved'), value: 'approved' },
+          { label: tLabel('rejected'), value: 'rejected' },
         ],
       },
       {
         name: 'note',
         type: 'textarea',
-        admin: { description: 'Optional note from the requester or reviewer.' },
+        label: tLabel('note'),
+        admin: {
+          description: tLabel('optionalNoteFromTheRequesterOrReviewer'),
+        },
       },
     ],
   }

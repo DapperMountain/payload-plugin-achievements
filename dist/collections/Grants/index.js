@@ -1,3 +1,4 @@
+import { tEntityDescription, tLabel } from '../../adminLabel.js';
 import { collectionAdmin, collectionOf, columnsWithOptionalScope, optionalFields, slugOf } from '../helpers.js';
 import { scopeField, userField } from '../fields/index.js';
 import { getAchievementOptions } from '../../options-store.js';
@@ -11,8 +12,8 @@ export function buildGrantsCollection() {
     return {
         slug: slugOf('grants'),
         labels: {
-            singular: 'Achievement Grant',
-            plural: 'Achievement Grants',
+            singular: tLabel('achievementGrant'),
+            plural: tLabel('achievementGrants'),
         },
         access: { ...access },
         hooks,
@@ -20,7 +21,7 @@ export function buildGrantsCollection() {
             useAsTitle: 'title',
             defaultColumns: columnsWithOptionalScope(['title', 'user', 'status', 'completedAt', 'scope']),
             listSearchableFields: ['title'],
-            description: 'What someone has earned — one row per user and achievement (+ scope). Creating or deleting a grant updates logs and composed progression. Ongoing definitions keep the row and change status instead of deleting.',
+            description: tEntityDescription('whatSomeoneHasEarnedOneRowPerUser'),
             ...(apiPath
                 ? {
                     components: {
@@ -39,9 +40,10 @@ export function buildGrantsCollection() {
                 name: 'title',
                 type: 'text',
                 index: true,
+                label: tLabel('title'),
                 admin: {
                     readOnly: true,
-                    description: 'Copied from the achievement name for lists and search.',
+                    description: tLabel('copiedFromTheAchievementNameForListsAnd'),
                 },
             },
             ...optionalFields(scopeField()),
@@ -55,6 +57,7 @@ export function buildGrantsCollection() {
                         relationTo: collectionOf('achievements'),
                         required: true,
                         index: true,
+                        label: tLabel('achievement'),
                         admin: { width: '60%' },
                     },
                     {
@@ -75,13 +78,14 @@ export function buildGrantsCollection() {
                 required: true,
                 defaultValue: 'active',
                 index: true,
+                label: tLabel('status'),
                 options: [
-                    { label: 'Active', value: 'active' },
-                    { label: 'Expired', value: 'expired' },
-                    { label: 'Superseded', value: 'superseded' },
+                    { label: tLabel('active'), value: 'active' },
+                    { label: tLabel('expired'), value: 'expired' },
+                    { label: tLabel('superseded'), value: 'superseded' },
                 ],
                 admin: {
-                    description: 'Standing for ongoing achievements. Once achievements stay active until the grant is deleted. Prefer renew / expire / supersede helpers over editing this by hand.',
+                    description: tLabel('standingForOngoingAchievementsOnceAchievementsStayActive'),
                 },
             },
             {
@@ -89,7 +93,7 @@ export function buildGrantsCollection() {
                 type: 'date',
                 admin: {
                     date: { pickerAppearance: 'dayAndTime' },
-                    description: 'Last renew time for an ongoing grant.',
+                    description: tLabel('lastRenewTimeForAnOngoingGrant'),
                 },
             },
             {
@@ -97,13 +101,16 @@ export function buildGrantsCollection() {
                 type: 'relationship',
                 relationTo: collectionOf('grants'),
                 admin: {
-                    description: 'Grant that replaced this one when status is superseded.',
+                    description: tLabel('grantThatReplacedThisOneWhenStatusIs'),
                 },
             },
             {
                 name: 'note',
                 type: 'textarea',
-                admin: { description: 'Optional note about why this was granted.' },
+                label: tLabel('note'),
+                admin: {
+                    description: tLabel('optionalNoteAboutWhyThisWasGranted'),
+                },
             },
         ],
     };

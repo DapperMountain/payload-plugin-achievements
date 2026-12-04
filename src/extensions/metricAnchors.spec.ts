@@ -24,10 +24,15 @@ describe('elapsedSinceSelectOptions', () => {
     )
 
     const options = elapsedSinceSelectOptions()
-    expect(options).toContainEqual({
-      label: 'User created at',
-      value: 'user-created-at',
-    })
+    const userCreated = options.find((o) => o.value === 'user-created-at')
+    expect(userCreated).toBeDefined()
+    expect(typeof userCreated?.label).toBe('function')
+    expect(
+      (userCreated!.label as (args: { t: (key: string) => string }) => string)({
+        t: (key) => key,
+      }),
+    ).toBe('plugin-achievements:userCreatedAt')
+
     expect(options).toContainEqual({
       label: {
         en: 'Product membership granted',

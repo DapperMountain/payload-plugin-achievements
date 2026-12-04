@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { tEntityDescription, tLabel } from '../../adminLabel.js'
 import { collectionAdmin, collectionOf, columnsWithOptionalScope, optionalFields, slugOf } from '../helpers.js'
 import { localizedNameField, scopeField } from '../fields/index.js'
 import { catalogFilterOptions } from '../fields/catalogFilter.js'
@@ -10,13 +11,16 @@ import { hooks } from './hooks/index.js'
 export function buildMetricsCollection(): CollectionConfig {
   return {
     slug: slugOf('metrics'),
+    labels: {
+      singular: tLabel('metric'),
+      plural: tLabel('metrics'),
+    },
     access: { ...access },
     hooks,
     admin: collectionAdmin({
       useAsTitle: 'name',
       defaultColumns: columnsWithOptionalScope(['name', 'slug', 'kind', 'system', 'scope']),
-      description:
-        'Named numbers. Stored metrics are score totals from log deltas; computed metrics are derived at evaluation time.',
+      description: tEntityDescription('namedNumbersStoredMetricsAreScoreTotalsFrom'),
     }),
     fields: [
       ...optionalFields(scopeField()),
@@ -24,7 +28,15 @@ export function buildMetricsCollection(): CollectionConfig {
         type: 'row',
         fields: [
           localizedNameField({ width: '50%' }),
-          { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
+          {
+            name: 'slug',
+            type: 'text',
+            required: true,
+            unique: true,
+            index: true,
+            label: tLabel('slug'),
+            admin: { width: '50%' },
+          },
         ],
       },
       {
@@ -32,53 +44,56 @@ export function buildMetricsCollection(): CollectionConfig {
         type: 'select',
         required: true,
         defaultValue: 'stored',
+        label: tLabel('kind'),
         enumName: 'ach_metric_kind',
         options: [
-          { label: 'Stored (log deltas)', value: 'stored' },
-          { label: 'Computed', value: 'computed' },
+          { label: tLabel('storedLogDeltas'), value: 'stored' },
+          { label: tLabel('computed'), value: 'computed' },
         ],
         admin: {
-          description: 'Stored = sum of metric.delta logs (via balances). Computed = derived value.',
+          description: tLabel('storedSumOfMetricDeltaLogsViaBalances'),
         },
       },
       {
         name: 'compute',
         type: 'select',
         defaultValue: 'elapsed',
+        label: tLabel('compute'),
         enumName: 'ach_metric_compute',
-        options: [{ label: 'Elapsed time', value: 'elapsed' }],
+        options: [{ label: tLabel('elapsedTime'), value: 'elapsed' }],
         admin: {
           condition: (_, sibling) => sibling?.kind === 'computed',
-          description: 'How this number is derived.',
+          description: tLabel('howThisNumberIsDerived'),
         },
       },
       {
         name: 'unit',
         type: 'select',
         defaultValue: 'days',
+        label: tLabel('unit'),
         enumName: 'ach_metric_unit',
         options: [
-          { label: 'Seconds', value: 'seconds' },
-          { label: 'Minutes', value: 'minutes' },
-          { label: 'Hours', value: 'hours' },
-          { label: 'Days', value: 'days' },
-          { label: 'Years', value: 'years' },
+          { label: tLabel('seconds'), value: 'seconds' },
+          { label: tLabel('minutes'), value: 'minutes' },
+          { label: tLabel('hours'), value: 'hours' },
+          { label: tLabel('days'), value: 'days' },
+          { label: tLabel('years'), value: 'years' },
         ],
         admin: {
           condition: (_, sibling) => sibling?.kind === 'computed' && sibling?.compute === 'elapsed',
-          description:
-            'Unit of the exposed number (whole units since the anchor). Years use a fixed 365-day length.',
+          description: tLabel('unitOfTheExposedNumberWholeUnitsSince'),
         },
       },
       {
         name: 'since',
         type: 'select',
         defaultValue: 'user-created-at',
+        label: tLabel('since'),
         enumName: 'ach_metric_since',
         options: elapsedSinceSelectOptions(),
         admin: {
           condition: (_, sibling) => sibling?.kind === 'computed' && sibling?.compute === 'elapsed',
-          description: 'Which timestamp starts the clock.',
+          description: tLabel('whichTimestampStartsTheClock'),
         },
       },
       {
@@ -86,21 +101,23 @@ export function buildMetricsCollection(): CollectionConfig {
         type: 'relationship',
         relationTo: collectionOf('eventTypes'),
         filterOptions: catalogFilterOptions,
+        label: tLabel('firstEventType'),
         admin: {
           condition: (_, sibling) =>
             sibling?.kind === 'computed' &&
             sibling?.compute === 'elapsed' &&
             sibling?.since === 'first-event',
-          description: 'Event type whose first log starts the clock.',
+          description: tLabel('eventTypeWhoseFirstLogStartsTheClock'),
         },
       },
       {
         name: 'system',
         type: 'checkbox',
         defaultValue: false,
+        label: tLabel('system'),
         admin: {
           readOnly: true,
-          description: 'Built-in metric. It can’t be deleted.',
+          description: tLabel('builtInMetricItCanTBeDeleted'),
         },
       },
     ],

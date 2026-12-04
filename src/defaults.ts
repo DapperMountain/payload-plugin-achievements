@@ -21,7 +21,7 @@ export type ResolvedAchievementOptions = Omit<AchievementPluginOptions, 'users' 
   /** Resolved collection slug map (after prefix + overrides). */
   collectionSlugs: ReturnType<typeof resolveCollectionSlugs>
   /** Admin nav group for plugin collections (`false` = ungrouped). */
-  adminGroup: string | false
+  adminGroup: import('./collections/slugs.js').ResolvedAdminGroup
   endpoints: { me: string | false; leaderboard: string | false; reconcile: string | false }
 }
 

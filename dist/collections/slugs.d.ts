@@ -1,3 +1,4 @@
+import type { LabelFunction } from 'payload';
 import type { AchievementCollectionKey, AchievementPluginOptions } from '../types.js';
 /**
  * Default slug prefix — always applied unless a per-collection `slugs` override is set.
@@ -11,12 +12,14 @@ export declare const DEFAULT_COLLECTION_PREFIX = "achievement";
  * Example: `definitions` → `achievement-definitions` (avoids `achievement-achievements`).
  */
 export declare const DEFAULT_COLLECTION_BASE_SLUGS: Record<AchievementCollectionKey, string>;
-export declare const DEFAULT_ADMIN_GROUP = "Achievements";
+/** Default sidebar group — resolved via `t('plugin-achievements:adminGroup')`. */
+export declare const DEFAULT_ADMIN_GROUP: LabelFunction;
 /**
  * Resolve final collection slugs from plugin options.
  * Per-key `collections.slugs` overrides are absolute (ignore `prefix`);
  * otherwise `${prefix}-${base}` with {@link DEFAULT_COLLECTION_PREFIX} when `prefix` is omitted.
  */
 export declare function resolveCollectionSlugs(options?: AchievementPluginOptions): Record<AchievementCollectionKey, string>;
-export declare function resolveAdminGroup(options?: AchievementPluginOptions): string | false;
+export type ResolvedAdminGroup = string | false | Record<string, string> | LabelFunction;
+export declare function resolveAdminGroup(options?: AchievementPluginOptions): ResolvedAdminGroup;
 //# sourceMappingURL=slugs.d.ts.map

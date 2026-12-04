@@ -1,3 +1,4 @@
+import { tLabel } from '../adminLabel.js';
 /**
  * Default slug prefix — always applied unless a per-collection `slugs` override is set.
  * Drives collection slug, REST `/api/{slug}`, and default DB table names.
@@ -21,7 +22,8 @@ export const DEFAULT_COLLECTION_BASE_SLUGS = {
     metricBalances: 'metric-balances',
     reactions: 'reactions',
 };
-export const DEFAULT_ADMIN_GROUP = 'Achievements';
+/** Default sidebar group — resolved via `t('plugin-achievements:adminGroup')`. */
+export const DEFAULT_ADMIN_GROUP = tLabel('adminGroup');
 /**
  * Resolve final collection slugs from plugin options.
  * Per-key `collections.slugs` overrides are absolute (ignore `prefix`);
@@ -47,8 +49,8 @@ export function resolveCollectionSlugs(options = {}) {
 export function resolveAdminGroup(options = {}) {
     if (options.collections?.adminGroup === false)
         return false;
-    if (typeof options.collections?.adminGroup === 'string') {
-        return options.collections.adminGroup;
-    }
-    return DEFAULT_ADMIN_GROUP;
+    const group = options.collections?.adminGroup;
+    if (group == null)
+        return DEFAULT_ADMIN_GROUP;
+    return group;
 }

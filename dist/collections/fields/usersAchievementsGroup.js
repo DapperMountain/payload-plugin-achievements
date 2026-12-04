@@ -1,3 +1,4 @@
+import { tLabel } from '../../adminLabel.js';
 /**
  * Group on the users collection: reverse joins into grants + requests.
  * Nested JSON shape: `user.achievements.grants` / `.requests`.
@@ -8,7 +9,7 @@ export function usersAchievementsGroup(options) {
         name: 'achievements',
         type: 'group',
         admin: {
-            description: 'Their grants and open requests.',
+            description: tLabel('theirGrantsAndOpenRequests'),
         },
         fields: [
             {
