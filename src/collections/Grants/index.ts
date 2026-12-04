@@ -8,10 +8,12 @@ import { access } from './access/index.js'
 import { hooks } from './hooks/index.js'
 
 export function buildGrantsCollection(): CollectionConfig {
-  const reconcilePath = getAchievementOptions().endpoints?.reconcile
-  const apiPath =
-    typeof reconcilePath === 'string' && reconcilePath.length > 0
-      ? `/api${reconcilePath.startsWith('/') ? reconcilePath : `/${reconcilePath}`}`
+  const reconcileEndpoint = getAchievementOptions().endpoints?.reconcile
+  const reconcilePath =
+    typeof reconcileEndpoint === 'string' && reconcileEndpoint.length > 0
+      ? reconcileEndpoint.startsWith('/')
+        ? reconcileEndpoint
+        : `/${reconcileEndpoint}`
       : null
 
   return {
@@ -27,13 +29,13 @@ export function buildGrantsCollection(): CollectionConfig {
       defaultColumns: columnsWithOptionalScope(['title', 'user', 'status', 'completedAt', 'scope']),
       listSearchableFields: ['title'],
       description: tEntityDescription('whatSomeoneHasEarnedOneRowPerUser'),
-      ...(apiPath
+      ...(reconcilePath
         ? {
             components: {
               beforeListTable: [
                 {
                   path: '@dappermountain/payload-plugin-achievements/client#ReconcileProgressionButton',
-                  clientProps: { reconcilePath: apiPath },
+                  clientProps: { reconcilePath },
                 },
               ],
             },

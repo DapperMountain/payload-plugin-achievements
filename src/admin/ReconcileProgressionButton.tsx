@@ -1,13 +1,14 @@
 'use client'
 
 import { Button, toast, useConfig } from '@payloadcms/ui'
+import { formatAdminURL } from 'payload/shared'
 import React, { useCallback, useState } from 'react'
 
 import { achievementsKey } from '../translations/keys.js'
 import { usePluginT } from './usePluginT.js'
 
 type ReconcileProgressionButtonProps = {
-  /** Absolute API path including `/api` prefix, e.g. `/api/achievements/reconcile`. */
+  /** Plugin endpoint path (no `/api` prefix), e.g. `/achievements/reconcile`. */
   reconcilePath: string
 }
 
@@ -24,8 +25,14 @@ export function ReconcileProgressionButton(props: ReconcileProgressionButtonProp
     if (busy) return
     setBusy(true)
     try {
-      const serverURL = config.serverURL?.replace(/\/$/, '') ?? ''
-      const url = `${serverURL}${reconcilePath.startsWith('/') ? reconcilePath : `/${reconcilePath}`}`
+      const path = (
+        reconcilePath.startsWith('/') ? reconcilePath : `/${reconcilePath}`
+      ) as `/${string}`
+      const url = formatAdminURL({
+        apiRoute: config.routes?.api ?? '/api',
+        path,
+        serverURL: config.serverURL,
+      })
       const res = await fetch(url, {
         method: 'POST',
         credentials: 'include',
@@ -64,7 +71,7 @@ export function ReconcileProgressionButton(props: ReconcileProgressionButtonProp
     } finally {
       setBusy(false)
     }
-  }, [busy, config.serverURL, reconcilePath, t])
+  }, [busy, config.routes?.api, config.serverURL, reconcilePath, t])
 
   return (
     <div style={{ marginBottom: '1rem' }}>
